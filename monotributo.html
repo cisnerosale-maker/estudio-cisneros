@@ -341,11 +341,15 @@
     const catsQ = [...new Set([hayParam && !calc.excluido ? calc.cat : null, c.catActual || null, st.comparar || null].filter(Boolean))];
     if (catsQ.length) {
       const qs = catsQ.map(k => MONO.cuota(k, c));
+      const ing = +st.params.ingresos || 0;
       const th = `<tr class="sub"><td>Concepto</td>${qs.map(q => `<td>Cat. ${q.cat}${hayParam && q.cat === calc.cat ? " ✓" : ""}${q.cat === c.catActual ? " (actual)" : ""}</td>`).join("")}</tr>`;
       const fila = (k, f, cls) => `<tr class="${cls || ""}"><td>${k}</td>${qs.map(q => `<td>${fmt(f(q))}</td>`).join("")}</tr>`;
       $("kCuota").tBodies[0].innerHTML = th + fila("Impuesto integrado (" + (c.actividad === "venta" ? "venta" : "servicios") + ")", q => q.imp) + fila("Aporte previsional (SIPA)", q => q.sipa) + fila("Aporte obra social", q => q.os)
         + (qs[0].adherentes ? fila("Obra social adherentes (" + qs[0].adherentes + ")", q => q.osAdh) : "")
-        + fila("Total Monotributo nacional", q => q.nacional, "sub") + fila("IIBB Córdoba · Régimen Simplificado", q => q.iibb) + fila("Total con pago provincial", q => q.conIIBB, "tot") + fila("Total anual con pago provincial", q => q.conIIBB * 12);
+        + fila("Total Monotributo nacional", q => q.nacional, "sub") + fila("IIBB Córdoba · Régimen Simplificado", q => q.iibb) + fila("Total con pago provincial", q => q.conIIBB, "tot") + fila("Total anual con pago provincial", q => q.conIIBB * 12)
+        + (ing > 0 ? `<tr class="sub"><td colspan="${qs.length + 1}" style="padding-top:14px">Margen de facturación sobre ${fmt(ing)}</td></tr>`
+          + `<tr><td>Tope de facturación anual</td>${qs.map(q => `<td>${fmt(CATS[MONO.idx(q.cat)].ingresos)}</td>`).join("")}</tr>`
+          + `<tr class="tot"><td>Margen de facturación</td>${qs.map(q => { const m = CATS[MONO.idx(q.cat)].ingresos - ing; return `<td style="color:${m < 0 ? "var(--bad)" : "var(--ok)"}">${m < 0 ? "Excedido " + fmt(-m) : fmt(m)}</td>`; }).join("")}</tr>` : "");
       $("kNota").textContent = qs[0].nota;
     } else { $("kCuota").tBodies[0].innerHTML = ""; $("kNota").textContent = ""; }
 

@@ -250,7 +250,7 @@
 
     // 6. Cuota
     titulo("Cuota mensual desglosada");
-    const cats2 = [...new Set([A.vProx.cat.cat !== "Excluido" ? A.vProx.cat.cat : null, A.catSel, calc && calc.cat ? calc.cat : null].filter(Boolean))];
+    const cats2 = [...new Set([A.vProx.cat.cat !== "Excluido" ? A.vProx.cat.cat : null, A.catSel, calc && calc.cat ? calc.cat : null, st.comparar || null].filter(Boolean))];
     const qs = cats2.map(k => MONO.cuota(k, c));
     const colsQ = [{ t: "Concepto", w: W - 34 * qs.length }].concat(qs.map(q => ({ t: "Categoría " + q.cat, w: 34, r: true })));
     const fq = [["Impuesto integrado (" + (c.actividad === "venta" ? "venta" : "servicios") + ")", ...qs.map(q => num(q.imp))], ["Aporte previsional (SIPA)", ...qs.map(q => num(q.sipa))], ["Aporte obra social", ...qs.map(q => num(q.os))]];
@@ -259,8 +259,14 @@
     fq.push(["Ingresos Brutos Córdoba - Régimen Simplificado", ...qs.map(q => num(q.iibb))]);
     fq.push(Object.assign(["Total con pago provincial", ...qs.map(q => num(q.conIIBB))], { _bold: true, _fill: MIST }));
     fq.push(["Total anual con pago provincial (x 12)", ...qs.map(q => num(q.conIIBB * 12))]);
+    const ingC = calc && calc.porParam ? (calc.porParam.find(p => p.clave === "ingresos") || {}).valor : 0;
+    if (ingC > 0) {
+      fq.push(["Tope de facturación anual", ...qs.map(q => num(MONO.CATS()[MONO.idx(q.cat)].ingresos))]);
+      fq.push(Object.assign(["Margen de facturación (sobre " + pesos(ingC) + ")", ...qs.map(q => { const m = MONO.CATS()[MONO.idx(q.cat)].ingresos - ingC; return (m < 0 ? "-" : "") + num(Math.abs(m)); })],
+        { _bold: true, _colors: [null, ...qs.map(q => MONO.CATS()[MONO.idx(q.cat)].ingresos - ingC < 0 ? RED : GREEN)] }));
+    }
     tabla(colsQ, fq, { fs: 8.5, lh: 5 });
-    if (qs[0].nota) { doc.setFontSize(8); doc.setTextColor(...MUTED); nueva(5); doc.text(pdfTxt(qs[0].nota), L, y); y += 5; }
+    if (qs[0].nota) { doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...MUTED); nueva(5); doc.text(pdfTxt(qs[0].nota), L, y); y += 5; }
 
     // 7. Categoría por parámetros (calculadora)
     if (calc && calc.porParam && calc.porParam.length) {
@@ -325,10 +331,12 @@
     A.escalera.forEach(e => esc.push([e.cat, N(e.tope), N(e.margen), N(e.nacional), N(e.conIIBB), (e.corresponde ? "Corresponde" : e.superada ? "Superada" : "Con margen") + (e.elegida ? " · actual" : "")]));
     const ws3 = X.utils.aoa_to_sheet(esc); ws3["!cols"] = [{ wch: 10 }, { wch: 18 }, { wch: 22 }, { wch: 16 }, { wch: 22 }, { wch: 20 }];
 
-    const cats2 = [...new Set([A.vProx.cat.cat !== "Excluido" ? A.vProx.cat.cat : null, A.catSel, calc && calc.cat ? calc.cat : null].filter(Boolean))];
+    const cats2 = [...new Set([A.vProx.cat.cat !== "Excluido" ? A.vProx.cat.cat : null, A.catSel, calc && calc.cat ? calc.cat : null, st.comparar || null].filter(Boolean))];
     const qs = cats2.map(k => MONO.cuota(k, c));
     const cu = [["Concepto", ...qs.map(q => "Categoría " + q.cat)], ["Impuesto integrado", ...qs.map(q => N(q.imp))], ["Aporte previsional (SIPA)", ...qs.map(q => N(q.sipa))], ["Aporte obra social", ...qs.map(q => N(q.os))],
       ["Obra social adherentes", ...qs.map(q => N(q.osAdh))], ["Total Monotributo nacional", ...qs.map(q => N(q.nacional))], ["Ingresos Brutos Córdoba - R.S.", ...qs.map(q => N(q.iibb))], ["Total con pago provincial", ...qs.map(q => N(q.conIIBB))], ["Total anual con pago provincial", ...qs.map(q => N(q.conIIBB * 12))]];
+    const ingX = calc && calc.porParam ? (calc.porParam.find(p => p.clave === "ingresos") || {}).valor : 0;
+    if (ingX > 0) cu.push(["Tope de facturación anual", ...qs.map(q => N(MONO.CATS()[MONO.idx(q.cat)].ingresos))], ["Margen de facturación (+) / exceso (-) sobre " + pesos(ingX), ...qs.map(q => N(MONO.CATS()[MONO.idx(q.cat)].ingresos - ingX))]);
     if (qs[0].nota) cu.push([], ["Nota", qs[0].nota]);
     if (calc && calc.porParam && calc.porParam.length) { cu.push([], ["Categoría por parámetros", "Valor", "Categoría"]); calc.porParam.forEach(p => cu.push([p.nombre, p.unidad === "$" ? N(p.valor) : p.valor, p.cat])); }
     const ws4 = X.utils.aoa_to_sheet(cu); ws4["!cols"] = [{ wch: 40 }, { wch: 18 }, { wch: 18 }, { wch: 18 }];

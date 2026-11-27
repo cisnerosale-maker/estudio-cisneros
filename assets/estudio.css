@@ -191,3 +191,4 @@ table.esc tr.sel td:first-child { box-shadow: inset 4px 0 0 var(--brand); font-w
 @media (max-width: 960px) { .stickyside { position: static; } }
 .scroll { overflow-x: auto; }
 .verdict:not(.ok):not(.bad) { background: var(--sunken); border: 1px solid var(--line); color: var(--muted); }
+#kCuota td:not(:first-child) { text-align: right; font-family: var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
