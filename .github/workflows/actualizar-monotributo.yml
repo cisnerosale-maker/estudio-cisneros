@@ -1,0 +1,26 @@
+name: Actualizar escala del Monotributo
+
+on:
+  schedule:
+    - cron: "17 11 * * 1"   # lunes 08:17 (Argentina)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leer la escala vigente en ARCA
+        run: python3 scripts/actualizar_monotributo.py
+      - name: Guardar si hubo cambios
+        run: |
+          if git diff --quiet; then echo "Nada que guardar"; exit 0; fi
+          git config user.name "Actualización automática"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/monotributo-datos.js
+          if git diff --cached -U0 | grep -q '"categorias"\|"cat": '; then MSG="Monotributo: escala nueva de ARCA"; else MSG="Monotributo: verificación semanal sin cambios"; fi
+          git commit -m "$MSG"
+          git push

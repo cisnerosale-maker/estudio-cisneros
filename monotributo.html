@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monotributo · Estudio Cisneros</title>
+<meta name="description" content="Categoría, cuota, control de márgenes y recategorización del Monotributo, con papel de trabajo en PDF y Excel.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/estudio.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img src="assets/logo.jpg" alt="Estudio Cisneros" width="175" height="62">
+      <div class="sub">Contadores Públicos · Asesoramiento impositivo y contable<br>Marcos Juárez · Córdoba</div>
+    </div>
+    <nav class="tabs" aria-label="Secciones">
+      <a href="index.html">Retenciones RG 830</a>
+      <a href="tabla-rg830.html">Tabla RG 830</a>
+      <a href="monotributo.html" aria-current="page">Monotributo</a>
+    </nav>
+  </header>
+
+  <div class="page-head">
+    <div>
+      <h1>Monotributo</h1>
+      <p>Categoría y cuota, control del margen hasta la próxima recategorización y cruces de exclusión. Los datos quedan solo en esta pantalla: para retomar otro día, exportá el Excel y volvé a importarlo.</p>
+    </div>
+    <div class="btns noprint">
+      <button type="button" id="btnPdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>Descargar PDF</button>
+      <button type="button" id="btnXls" class="sec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Descargar Excel</button>
+      <button type="button" id="btnNuevo" class="sec">Nuevo</button>
+    </div>
+  </div>
+
+  <!-- Contribuyente (común a todas las pestañas) -->
+  <section class="panel" aria-labelledby="hc">
+    <h2 id="hc">Contribuyente</h2>
+    <div class="fields">
+      <div class="field"><label for="cNombre">Apellido y nombre / razón social</label><input type="text" id="cNombre" autocomplete="off"></div>
+      <div class="field"><label for="cCuit">CUIT</label><input type="text" id="cCuit" inputmode="numeric" placeholder="20-00000000-0" autocomplete="off"></div>
+      <div class="field"><span class="lbl">Actividad</span>
+        <div class="seg"><label><input type="radio" name="cAct" value="servicios" checked> Locaciones y servicios</label><label><input type="radio" name="cAct" value="venta"> Venta de cosas muebles</label></div></div>
+      <div class="field"><label for="cSit">Situación</label><select id="cSit"></select></div>
+      <div class="field"><label for="cCat">Categoría actual</label><select id="cCat"></select></div>
+      <div class="field"><label for="cInicio">Inicio de actividad <span class="muted" style="font-weight:400">(solo si tiene menos de 12 meses)</span></label><input type="month" id="cInicio"></div>
+      <div class="field"><label for="cAdh">Adherentes a la obra social</label><input type="text" id="cAdh" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+      <div class="field"><span class="lbl">Ingresos Brutos Córdoba</span><label class="check"><input type="checkbox" id="cIIBB" checked> <span>Paga el Régimen Simplificado de Córdoba</span></label></div>
+    </div>
+    <small class="muted" id="sitNota"></small>
+  </section>
+
+  <div class="subtabs" role="tablist">
+    <button type="button" role="tab" data-tab="control" aria-selected="true">Control y margen</button>
+    <button type="button" role="tab" data-tab="calculadora" aria-selected="false">Calculadora de categoría</button>
+    <button type="button" role="tab" data-tab="tabla" aria-selected="false">Tabla de categorías</button>
+    <button type="button" role="tab" data-tab="importar" aria-selected="false">Importar</button>
+  </div>
+
+  <!-- ============ CONTROL ============ -->
+  <section id="tab-control" class="col" style="display:flex;flex-direction:column;gap:18px">
+    <div class="ctl2">
+      <section class="panel">
+        <h2>Facturación por mes</h2>
+        <div class="fields">
+          <div class="field"><label for="recat">Recategorización a analizar</label><select id="recat"></select></div>
+          <div class="field"><span class="lbl">Referencias</span><div class="legend"><span><i style="background:var(--sky2)"></i>Anterior</span><span><i style="background:var(--brand)"></i>Próxima</span><span><i style="background:repeating-linear-gradient(135deg,#fff,#fff 3px,#d6e9f1 3px,#d6e9f1 6px);border:1px solid #cfe0ea"></i>En curso / futuro</span></div></div>
+        </div>
+        <div class="scroll">
+          <table class="grid" id="grid"><thead><tr><th>Mes</th><th class="r">Según ARCA</th><th class="r">Ajuste (+/−)</th><th class="r">Total del mes</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+        </div>
+        <small class="muted">Los vacíos cuentan como cero. Podés cargar todo en un solo mes. "Según ARCA" se completa al importar Mis Comprobantes y también se puede editar.</small>
+      </section>
+      <div class="stickyside">
+        <div id="verdict" class="verdict ok"></div>
+        <div class="cards3" style="grid-template-columns:1fr" id="cards"></div>
+        <div class="card" id="proyCard"></div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Gráfico</h2>
+      <div class="fig" id="fig1"><svg role="img" aria-label="Facturación mensual"></svg></div>
+      <div class="legend"><span><i style="background:var(--sky2)"></i>Período anterior</span><span><i style="background:var(--brand)"></i>Próxima recategorización</span><span><i style="background:var(--sky)"></i>En curso / futuro</span><span><i style="background:var(--bad);height:2px"></i>Promedio mensual permitido de la categoría actual</span><span><i style="background:#D48A0E;height:2px"></i>Acumulado 12 meses (escala derecha)</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>Margen por categoría</h2>
+      <p class="note" id="escNota">Margen de cada categoría con los ingresos de la próxima recategorización. Tocá una fila para tomarla como categoría actual.</p>
+      <div class="tbl-wrap"><table class="esc" id="esc"><thead><tr><th>Categoría</th><th>Tope anual</th><th>Margen / exceso</th><th>Cuota nacional</th><th>Con IIBB Córdoba</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="panel">
+      <h2>Cruces y causales de exclusión</h2>
+      <div class="fields">
+        <div class="field"><label for="xGastos">Compras y gastos de la actividad (12 meses)</label><input type="text" id="xGastos" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+        <div class="field"><label for="xBanco">Acreditaciones bancarias (12 meses)</label><input type="text" id="xBanco" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+        <div class="field"><span class="lbl">Otras causales</span>
+          <label class="check"><input type="checkbox" id="xImp"> <span>Hizo importaciones para revender</span></label>
+          <label class="check"><input type="checkbox" id="xTres"> <span>Más de 3 actividades o unidades de explotación</span></label></div>
+      </div>
+      <ul class="cruces" id="cruces"></ul>
+    </section>
+  </section>
+
+  <!-- ============ CALCULADORA ============ -->
+  <section id="tab-calculadora" class="calc" hidden>
+    <div class="col">
+      <section class="panel">
+        <h2><span class="n">1</span>Parámetros de los últimos 12 meses</h2>
+        <div class="fields">
+          <div class="field full"><label for="kIngresos">Ingresos brutos (12 meses)</label><input type="text" id="kIngresos" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off">
+            <button type="button" class="sec" id="btnTraer" style="align-self:flex-start" hidden></button></div>
+          <div class="field"><label for="kSup">Superficie afectada (m²)</label><input type="text" id="kSup" class="amount" inputmode="decimal" placeholder="0" autocomplete="off">
+            <label class="check"><input type="checkbox" id="kSupNo" checked> <span>No aplica: localidad de hasta 40.000 habitantes</span></label></div>
+          <div class="field"><label for="kEne">Energía eléctrica (kWh, 12 meses)</label><input type="text" id="kEne" class="amount" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+          <div class="field"><label for="kAlq">Alquileres devengados (12 meses)</label><input type="text" id="kAlq" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+          <div class="field" id="boxPU" hidden><label for="kPU">Precio unitario más alto vendido</label><input type="text" id="kPU" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+        </div>
+        <div class="hint">La categoría es la más alta que surja de los parámetros: si por ingresos es C pero por energía es E, corresponde la E. Los que queden vacíos no se tienen en cuenta.</div>
+      </section>
+    </div>
+    <aside class="col result">
+      <section class="panel">
+        <h2>Resultado</h2>
+        <div class="big" id="kBig"><span class="k">Categoría que corresponde</span><span class="v" id="kCat">—</span></div>
+        <table class="det" id="kParams"><tbody></tbody></table>
+        <div class="field"><label for="kComp">Comparar cuota con categoría</label><select id="kComp"></select></div>
+        <table class="det" id="kCuota"><tbody></tbody></table>
+        <small class="muted" id="kNota"></small>
+      </section>
+    </aside>
+  </section>
+
+  <!-- ============ TABLA ============ -->
+  <section id="tab-tabla" class="panel" hidden>
+    <h2>Escala vigente</h2>
+    <p class="note" id="tVig"></p>
+    <div class="tbl-wrap"><table class="ref" id="tTabla"><thead><tr><th>Cat.</th><th class="r">Ingresos brutos</th><th class="r">Sup.</th><th class="r">Energía</th><th class="r">Alquileres</th><th class="r">Imp. servicios</th><th class="r">Imp. venta</th><th class="r">SIPA</th><th class="r">Obra social</th><th class="r">Total servicios</th><th class="r">Total venta</th><th class="r">IIBB Córdoba</th></tr></thead><tbody></tbody></table></div>
+    <ul class="note" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+      <li>Precio unitario máximo de venta de cosas muebles: <b id="tPU"></b> (todas las categorías).</li>
+      <li>Superficie: no se considera en localidades de hasta 40.000 habitantes, salvo que ARCA disponga otra cosa.</li>
+      <li>Obra social: afiliación individual sin adherentes; por cada adherente se paga el mismo importe.</li>
+      <li>No pagan impuesto integrado: locadores exclusivos de hasta 2 inmuebles, trabajadores independientes promovidos, y asociados a cooperativas y efectores sociales hasta la categoría A.</li>
+      <li>No pagan SIPA ni obra social: quienes aportan a otro régimen previsional, menores de 18 años, adheridos por locación de bienes, sucesiones indivisas continuadoras y jubilados hasta 06/1994. Los demás jubilados no pagan obra social.</li>
+      <li>Recategorización: hasta el 5 de febrero (mira enero–diciembre) y hasta el 5 de agosto (mira julio–junio). Con menos de 6 meses de actividad no se recategoriza; entre 6 y 12 meses se anualizan los ingresos.</li>
+      <li>La tasa municipal no está incluida.</li>
+    </ul>
+  </section>
+
+  <!-- ============ IMPORTAR ============ -->
+  <section id="tab-importar" class="col" hidden style="display:flex;flex-direction:column;gap:18px">
+    <section class="panel">
+      <h2>Importa Mis Comprobantes</h2>
+      <p class="note">Subí el Excel de comprobantes <b>emitidos</b> tal como lo bajás de ARCA (se pueden subir varios a la vez). Se agrupa por mes en la columna "Según ARCA"; las notas de crédito restan y los repetidos se descartan. Los ajustes que hayas cargado no se tocan.</p>
+      <label class="drop" id="drop1"><input type="file" id="fComp" accept=".xlsx,.xls,.csv" multiple hidden><b>Elegí o arrastrá los archivos</b><span class="muted">.xlsx · .xls · .csv</span></label>
+      <div id="impRes"></div>
+    </section>
+    <section class="panel">
+      <h2>Importar reporte anterior</h2>
+      <p class="note">Subí un Excel exportado desde esta página para recuperar todo: contribuyente, meses, ajustes, parámetros y cruces.</p>
+      <label class="drop" id="drop2"><input type="file" id="fRep" accept=".xlsx" hidden><b>Elegí o arrastrá el reporte</b><span class="muted">Excel exportado con "Descargar Excel"</span></label>
+      <div id="repRes"></div>
+    </section>
+  </section>
+
+  <p class="note" id="vigNota"></p>
+
+  <footer class="foot">
+    <div><b>Estudio Cisneros</b><br>Tucumán 488 · Marcos Juárez · Córdoba · Argentina</div>
+    <div>Teléfono <a href="tel:+543472455112">03472-455112</a> · Celular <a href="https://wa.me/543472433275" target="_blank" rel="noopener">3472433275</a><br><a href="mailto:estudio@estcisneros.com.ar">estudio@estcisneros.com.ar</a></div>
+  </footer>
+</div>
+
+<script src="assets/monotributo-datos.js"></script>
+<script src="assets/monotributo.js"></script>
+<script src="assets/mono-io.js"></script>
+<script>
+{
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtN = n => Number(n || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = n => (n < 0 ? "−$ " : "$ ") + fmtN(Math.abs(n));
+  const fmtM = n => "$ " + (n / 1e6).toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " M";
+  const dmy = s => String(s || "").split("-").reverse().join("/");
+  function parse(s) {
+    s = String(s == null ? "" : s).replace(/[$\s]/g, "").replace("−", "-");
+    if (!s || s === "-") return null;
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    const n = parseFloat(s); return isFinite(n) ? n : NaN;
+  }
+  function cuitOk(s) { const d = String(s).replace(/\D/g, ""); if (d.length !== 11) return false; const m = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]; let t = 0; for (let i = 0; i < 10; i++) t += +d[i] * m[i]; let v = 11 - (t % 11); if (v === 11) v = 0; if (v === 10) v = 9; return v === +d[10]; }
+  const cuitFmt = s => { const d = String(s).replace(/\D/g, ""); return d.length === 11 ? d.slice(0, 2) + "-" + d.slice(2, 10) + "-" + d.slice(10) : s; };
+  const CATS = MONO.CATS();
+  const hoyYm = MONO.ym(new Date().getFullYear(), new Date().getMonth() + 1);
+
+  // ---------- Estado ----------
+  const nuevo = () => ({
+    contrib: { nombre: "", cuit: "", actividad: "servicios", situacion: "general", catActual: "", inicio: "", adherentes: 0, pagaIIBB: true },
+    recatId: MONO.recatProxima().id, meses: {},
+    params: { ingresos: null, superficie: null, superficieNoAplica: true, energia: null, alquileres: null, precioUnitario: null },
+    cruces: { gastos: null, acreditaciones: null, importaciones: false, masDeTres: false }, comparar: ""
+  });
+  let st = nuevo(), A = null, calc = null, sucio = false;
+
+  // ---------- Selects ----------
+  MONO.SITUACIONES.forEach(s => $("cSit").add(new Option(s.nombre, s.id)));
+  $("cCat").add(new Option("— Elegir —", "")); CATS.forEach(c => $("cCat").add(new Option("Categoría " + c.cat + " (hasta " + fmtM(c.ingresos) + ")", c.cat)));
+  $("kComp").add(new Option("— Ninguna —", "")); CATS.forEach(c => $("kComp").add(new Option("Categoría " + c.cat, c.cat)));
+  MONO.recatOpciones().forEach(r => $("recat").add(new Option(r.nombre + " · " + MONO.ymLargo(r.desde) + " a " + MONO.ymLargo(r.hasta) + (r.id === MONO.recatProxima().id ? " (próxima)" : ""), r.id)));
+  const D = MONO_DATOS;
+  $("vigNota").textContent = "Escala nacional vigente desde el " + dmy(D.escala.vigenciaDesde) + " (ARCA) · IIBB Córdoba desde el " + dmy(D.cordoba.vigenciaDesde) + " (" + D.cordoba.norma + ") · Verificado el " + dmy(D.escala.verificado) + ". Los valores se actualizan solos cuando cambian.";
+
+  // ---------- Pestañas ----------
+  function tab(t) {
+    document.querySelectorAll(".subtabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+    ["control", "calculadora", "tabla", "importar"].forEach(x => { $("tab-" + x).hidden = x !== t; });
+    if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
+    if (t === "control") dibujar();
+  }
+  document.querySelectorAll(".subtabs button").forEach(b => b.addEventListener("click", () => tab(b.dataset.tab)));
+
+  // ---------- Formulario → estado ----------
+  function leerContrib() {
+    const c = st.contrib;
+    c.nombre = $("cNombre").value.trim(); c.cuit = $("cCuit").value.trim();
+    c.actividad = document.querySelector('input[name="cAct"]:checked').value; c.situacion = $("cSit").value; c.catActual = $("cCat").value;
+    c.inicio = $("cInicio").value; c.adherentes = Math.max(0, parseInt($("cAdh").value, 10) || 0); c.pagaIIBB = $("cIIBB").checked;
+    const p = st.params;
+    p.ingresos = parse($("kIngresos").value); p.superficie = parse($("kSup").value); p.superficieNoAplica = $("kSupNo").checked;
+    p.energia = parse($("kEne").value); p.alquileres = parse($("kAlq").value); p.precioUnitario = parse($("kPU").value);
+    st.cruces.gastos = parse($("xGastos").value); st.cruces.acreditaciones = parse($("xBanco").value); st.cruces.importaciones = $("xImp").checked; st.cruces.masDeTres = $("xTres").checked;
+    st.comparar = $("kComp").value; st.recatId = $("recat").value;
+  }
+  const setAmt = (id, v) => { $(id).value = v == null || v === "" ? "" : fmtN(v); };
+  function escribirForm() {
+    const c = st.contrib;
+    $("cNombre").value = c.nombre || ""; $("cCuit").value = c.cuit || "";
+    document.querySelector('input[name="cAct"][value="' + (c.actividad === "venta" ? "venta" : "servicios") + '"]').checked = true;
+    $("cSit").value = c.situacion || "general"; $("cCat").value = c.catActual || ""; $("cInicio").value = c.inicio || "";
+    $("cAdh").value = c.adherentes ? String(c.adherentes) : ""; $("cIIBB").checked = c.pagaIIBB !== false;
+    const p = st.params;
+    setAmt("kIngresos", p.ingresos); $("kSup").value = p.superficie ? String(p.superficie) : ""; $("kSupNo").checked = p.superficieNoAplica !== false;
+    $("kEne").value = p.energia ? String(p.energia) : ""; setAmt("kAlq", p.alquileres); setAmt("kPU", p.precioUnitario);
+    setAmt("xGastos", st.cruces.gastos); setAmt("xBanco", st.cruces.acreditaciones); $("xImp").checked = !!st.cruces.importaciones; $("xTres").checked = !!st.cruces.masDeTres;
+    $("kComp").value = st.comparar || "";
+    if (![...$("recat").options].some(o => o.value === st.recatId)) { const r = MONO.recatPorId(st.recatId); if (r) $("recat").add(new Option(r.nombre + " · " + MONO.ymLargo(r.desde) + " a " + MONO.ymLargo(r.hasta), r.id)); }
+    $("recat").value = st.recatId;
+  }
+
+  // ---------- Grilla de meses ----------
+  function armarGrilla() {
+    const A0 = MONO.analizar(st);
+    const tb = $("grid").tBodies[0];
+    tb.innerHTML = A0.filas.map(f => `<tr data-k="${f.key}">
+      <td class="mes">${f.largo}<span class="tagm"></span></td>
+      <td><input type="text" class="amount" inputmode="decimal" data-c="arca" value="${f.arca != null ? fmtN(f.arca) : ""}" aria-label="Según ARCA ${f.largo}"></td>
+      <td><input type="text" class="amount" inputmode="decimal" data-c="ajuste" value="${f.ajuste != null ? fmtN(f.ajuste) : ""}" aria-label="Ajuste ${f.largo}"></td>
+      <td class="tot r"></td></tr>`).join("");
+    tb.querySelectorAll("input").forEach(inp => {
+      inp.addEventListener("input", () => { const k = inp.closest("tr").dataset.k, v = parse(inp.value); inp.classList.toggle("bad", Number.isNaN(v)); st.meses[k] = st.meses[k] || {}; st.meses[k][inp.dataset.c] = Number.isNaN(v) ? null : v; sucio = true; calcular(); });
+      inp.addEventListener("blur", () => { const v = parse(inp.value); if (v != null && !Number.isNaN(v)) inp.value = fmtN(v); });
+      inp.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === "ArrowDown" || ev.key === "ArrowUp") { const rows = [...tb.rows], i = rows.indexOf(inp.closest("tr")); const n = rows[i + (ev.key === "ArrowUp" ? -1 : 1)]; if (n) { ev.preventDefault(); n.querySelector(`input[data-c="${inp.dataset.c}"]`).focus(); } } });
+    });
+  }
+
+  // ---------- Cálculo y pintado ----------
+  function calcular() {
+    A = MONO.analizar(st);
+    const c = st.contrib;
+    $("sitNota").textContent = MONO.cuota("A", c).nota;
+    $("boxPU").hidden = c.actividad !== "venta";
+    $("cCuit").classList.toggle("bad", c.cuit !== "" && !cuitOk(c.cuit));
+
+    // Grilla
+    const rows = $("grid").tBodies[0].rows;
+    A.filas.forEach((f, i) => {
+      const tr = rows[i]; if (!tr) return;
+      tr.className = [f.enProx ? "prox" : f.enAnt ? "ant" : "", f.proyectado ? "proy" : "", f.preInicio ? "pre" : ""].join(" ");
+      tr.cells[3].textContent = fmtN(f.total);
+      tr.querySelector(".tagm").textContent = f.proyectado ? (f.ym === hoyYm ? "en curso" : "futuro") : f.preInicio ? "antes del inicio" : "";
+    });
+    $("grid").tFoot.innerHTML = `<tr class="tot"><td colspan="3">Total ${esc(A.prox.nombre.toLowerCase())} (${MONO.ymLargo(A.prox.desde)} a ${MONO.ymLargo(A.prox.hasta)})</td><td class="tot r">${fmtN(A.vProx.total)}</td></tr>
+      <tr><td colspan="3" class="muted">Total ${esc(A.ant.nombre.toLowerCase())} (${MONO.ymLargo(A.ant.desde)} a ${MONO.ymLargo(A.ant.hasta)})</td><td class="tot r muted">${fmtN(A.vAnt.total)}</td></tr>`;
+
+    // Veredicto
+    const sel = A.catSel, mg = A.margen, elegida = !!c.catActual;
+    const v = $("verdict");
+    v.className = "verdict " + (mg >= 0 ? "ok" : "bad");
+    v.innerHTML = A.vProx.menos6
+      ? `<span>Menos de 6 meses de actividad en el período: no corresponde recategorizar.</span>`
+      : mg >= 0
+        ? `<span>${elegida ? "En la categoría " + sel + " le quedan" : "Le corresponde la " + sel + "; le quedan"}</span><span class="v">${fmt(mg)}</span><span>para facturar hasta ${MONO.ymLargo(A.prox.hasta)}${A.porMes > 0 ? (A.restantes === 1 ? " (el mes que falta)" : " · en promedio " + fmt(A.porMes) + " por mes en los " + A.restantes + " meses que faltan") : ""}.</span>`
+        : `<span>Se pasó de la categoría ${sel} por</span><span class="v">${fmt(-mg)}</span><span>Por facturación le corresponde la <b>${A.vProx.cat.cat}</b>${A.vProx.cat.cat === "Excluido" ? " (supera la categoría máxima)" : ""}.</span>`;
+
+    // Tarjetas
+    const card = (cls, t, per, filas) => `<div class="card ${cls}"><h3>${t}</h3><div class="per">${per}</div>${filas.map(([k, val]) => `<div class="row"><span>${k}</span><b>${val}</b></div>`).join("")}</div>`;
+    const pill = c2 => `<span class="pill ${c2 === "Excluido" ? "bad" : ""}">${c2}</span>`;
+    const K = CATS[CATS.length - 1];
+    $("cards").innerHTML =
+      card("main", "Próxima: " + A.prox.nombre, MONO.ymLargo(A.prox.desde) + " a " + MONO.ymLargo(A.prox.hasta) + " · vence el " + A.prox.vence.toLocaleDateString("es-AR"),
+        [["Ingresos" + (A.vProx.anualizado ? " anualizados (" + A.vProx.mesesActividad + " meses)" : ""), fmt(A.vProx.base)], ["Le corresponde", pill(A.vProx.cat.cat)]]) +
+      card("", "Anterior: " + A.ant.nombre, MONO.ymLargo(A.ant.desde) + " a " + MONO.ymLargo(A.ant.hasta),
+        [["Ingresos" + (A.vAnt.anualizado ? " anualizados" : ""), fmt(A.vAnt.base)], ["Le correspondía", pill(A.vAnt.cat.cat)]]) +
+      card("", "Exclusión · 12 meses móviles", MONO.ymLargo(A.finMov - 11) + " a " + MONO.ymLargo(A.finMov),
+        [["Ingresos", fmt(A.vMov.base)], [A.vMov.base > K.ingresos ? "Excedido sobre la " + K.cat : "Disponible hasta la " + K.cat, `<span style="color:${A.vMov.base > K.ingresos ? "var(--bad)" : "var(--ok)"}">${fmt(Math.abs(K.ingresos - A.vMov.base))}</span>`]]);
+    $("proyCard").innerHTML = A.proy
+      ? `<h3>Proyección al cierre</h3><div class="per">Con el promedio de los últimos meses cargados</div>
+         <div class="row"><span>Promedio mensual</span><b>${fmt(A.proy.promedio)}</b></div>
+         <div class="row"><span>Ingresos estimados a ${MONO.ymLargo(A.prox.hasta)}</span><b>${fmt(A.proy.base)}</b></div>
+         <div class="row"><span>Categoría estimada</span><b>${pill(A.proy.cat.cat)}</b></div>
+         ${A.proy.mesTope != null ? `<div class="row" style="color:var(--bad)"><span>Superaría la ${sel} en</span><b>${MONO.ymLargo(A.proy.mesTope)}</b></div>` : ""}`
+      : `<h3>Proyección al cierre</h3><div class="per">${A.ultimo == null ? "Cargá la facturación para ver la proyección." : "El período ya está completo."}</div>`;
+
+    // Escalera
+    $("esc").tBodies[0].innerHTML = A.escalera.map(e => `<tr data-cat="${e.cat}" class="${e.superada ? "sup" : ""} ${e.corresponde ? "corr" : ""} ${e.elegida && elegida ? "sel" : ""}" title="Tomar ${e.cat} como categoría actual">
+      <td>${e.cat}${e.corresponde ? " · corresponde" : ""}${e.elegida && elegida ? " · actual" : ""}</td><td>${fmtN(e.tope)}</td><td>${e.margen < 0 ? "−" : ""}${fmtN(Math.abs(e.margen))}</td><td>${fmtN(e.nacional)}</td><td>${fmtN(e.conIIBB)}</td></tr>`).join("");
+
+    // Cruces
+    $("cruces").innerHTML = A.cruces.map(x => `<li class="${x.nivel}">${esc(x.texto)}</li>`).join("");
+
+    // Calculadora
+    const p = Object.assign({ actividad: c.actividad }, st.params);
+    calc = MONO.categoriaPorParametros(p);
+    const hayParam = calc.porParam.length > 0;
+    $("kCat").textContent = !hayParam ? "—" : calc.excluido ? "Excluido" : calc.cat;
+    $("kBig").classList.toggle("zero", !hayParam);
+    $("kParams").tBodies[0].innerHTML = calc.porParam.map(q => `<tr class="${calc.determinante.includes(q.nombre) ? "sub" : ""}"><td>${esc(q.nombre)}${calc.determinante.includes(q.nombre) ? " ◂ define" : ""}</td><td>${q.unidad === "$" ? fmt(q.valor) : Number(q.valor).toLocaleString("es-AR") + " " + q.unidad} → ${q.cat}</td></tr>`).join("") || `<tr><td class="muted">Cargá al menos los ingresos.</td><td></td></tr>`;
+    const tr = $("btnTraer");
+    tr.hidden = !(A.vProx.total > 0);
+    tr.textContent = "Usar la facturación de Control: " + fmt(A.vProx.base) + " (" + MONO.ymLargo(A.prox.desde) + " a " + MONO.ymLargo(A.prox.hasta) + ")";
+    const catsQ = [...new Set([hayParam && !calc.excluido ? calc.cat : null, c.catActual || null, st.comparar || null].filter(Boolean))];
+    if (catsQ.length) {
+      const qs = catsQ.map(k => MONO.cuota(k, c));
+      const th = `<tr class="sub"><td>Concepto</td>${qs.map(q => `<td>Cat. ${q.cat}${hayParam && q.cat === calc.cat ? " ✓" : ""}${q.cat === c.catActual ? " (actual)" : ""}</td>`).join("")}</tr>`;
+      const fila = (k, f, cls) => `<tr class="${cls || ""}"><td>${k}</td>${qs.map(q => `<td>${fmt(f(q))}</td>`).join("")}</tr>`;
+      $("kCuota").tBodies[0].innerHTML = th + fila("Impuesto integrado (" + (c.actividad === "venta" ? "venta" : "servicios") + ")", q => q.imp) + fila("Aporte previsional (SIPA)", q => q.sipa) + fila("Aporte obra social", q => q.os)
+        + (qs[0].adherentes ? fila("Obra social adherentes (" + qs[0].adherentes + ")", q => q.osAdh) : "")
+        + fila("Total Monotributo nacional", q => q.nacional, "sub") + fila("IIBB Córdoba · Régimen Simplificado", q => q.iibb) + fila("Total con pago provincial", q => q.conIIBB, "tot") + fila("Total anual con pago provincial", q => q.conIIBB * 12);
+      $("kNota").textContent = qs[0].nota;
+    } else { $("kCuota").tBodies[0].innerHTML = ""; $("kNota").textContent = ""; }
+
+    dibujar();
+  }
+
+  // ---------- Gráfico ----------
+  const fig = $("fig1"), svg = fig.querySelector("svg");
+  function dibujar() {
+    if (!A || $("tab-control").hidden) return;
+    const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+    const pl = 58, pr = W < 520 ? 10 : 58, pt = 14, pb = 30, gw = W - pl - pr, gh = H - pt - pb;
+    const vals = A.filas.map(f => Math.max(0, f.total)), topeMes = CATS[A.iSel].ingresos / 12;
+    const maxV = Math.max(topeMes * 1.2, ...vals, 1);
+    const mov = A.movil, topeAnual = CATS[A.iSel].ingresos, maxM = Math.max(topeAnual * 1.15, ...mov.filter(x => x != null), 1);
+    const bw = gw / vals.length, Y = v => pt + gh - v / maxV * gh, Y2 = v => pt + gh - v / maxM * gh;
+    let s = "";
+    for (let k = 0; k <= 4; k++) { const yy = pt + gh - gh * k / 4; s += `<line x1="${pl}" x2="${pl + gw}" y1="${yy}" y2="${yy}" stroke="#E1ECF2"/><text x="${pl - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#52687A" font-family="JetBrains Mono">${(maxV * k / 4 / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M</text>`;
+      if (W >= 520) s += `<text x="${pl + gw + 6}" y="${yy + 4}" font-size="11" fill="#9A5B08" font-family="JetBrains Mono">${(maxM * k / 4 / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 0 })}M</text>`; }
+    A.filas.forEach((f, i) => {
+      const x = pl + i * bw + bw * 0.16, h = vals[i] / maxV * gh;
+      const col = f.proyectado ? "#6CADCB" : f.enProx ? "#295472" : "#95CEE4";
+      s += `<rect x="${x}" y="${pt + gh - h}" width="${bw * 0.68}" height="${h}" rx="2" fill="${col}"><title>${f.largo}: ${fmt(f.total)}</title></rect>`;
+      if (W >= 520 || i % 2 === 0) s += `<text x="${x + bw * 0.34}" y="${H - 10}" text-anchor="middle" font-size="${W < 520 ? 9 : 10.5}" fill="#52687A">${f.label}</text>`;
+    });
+    const ty = Y(topeMes);
+    s += `<line x1="${pl}" x2="${pl + gw}" y1="${ty}" y2="${ty}" stroke="#B42318" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${pl + 4}" y="${ty - 5}" font-size="11" fill="#B42318">Cat. ${A.catSel}: ${fmt(topeMes)} por mes</text>`;
+    const pts = mov.map((m, i) => m == null ? null : [pl + i * bw + bw / 2, Y2(m)]).filter(Boolean);
+    if (pts.length > 1) s += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#D48A0E" stroke-width="2"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#D48A0E"/>`).join("");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+  }
+  const ro = new ResizeObserver(dibujar); ro.observe(fig);
+
+  // ---------- Eventos ----------
+  const recalc = () => { leerContrib(); sucio = true; calcular(); };
+  document.querySelectorAll("#cNombre,#cCuit,#cAdh,#kIngresos,#kSup,#kEne,#kAlq,#kPU,#xGastos,#xBanco").forEach(el => el.addEventListener("input", recalc));
+  document.querySelectorAll('input[name="cAct"],#cSit,#cCat,#cInicio,#cIIBB,#kSupNo,#xImp,#xTres,#kComp').forEach(el => el.addEventListener("change", recalc));
+  $("cInicio").addEventListener("input", recalc);
+  $("recat").addEventListener("change", () => { leerContrib(); armarGrilla(); calcular(); });
+  ["kIngresos", "kAlq", "kPU", "xGastos", "xBanco"].forEach(id => $(id).addEventListener("blur", () => { const n = parse($(id).value); if (n != null && !Number.isNaN(n)) $(id).value = fmtN(n); }));
+  $("cCuit").addEventListener("blur", () => { $("cCuit").value = cuitFmt($("cCuit").value); recalc(); });
+  $("esc").addEventListener("click", ev => { const tr = ev.target.closest("tr[data-cat]"); if (!tr) return; $("cCat").value = tr.dataset.cat; recalc(); });
+  $("btnTraer").addEventListener("click", () => { $("kIngresos").value = fmtN(A.vProx.base); recalc(); });
+  $("btnNuevo").addEventListener("click", () => { if (sucio && !document.getElementById("btnNuevo").dataset.ok) { $("btnNuevo").dataset.ok = "1"; $("btnNuevo").textContent = "¿Borrar todo? Tocá de nuevo"; setTimeout(() => { delete $("btnNuevo").dataset.ok; $("btnNuevo").textContent = "Nuevo"; }, 4000); return; } delete $("btnNuevo").dataset.ok; $("btnNuevo").textContent = "Nuevo"; st = nuevo(); sucio = false; escribirForm(); armarGrilla(); calcular(); $("impRes").innerHTML = $("repRes").innerHTML = ""; });
+  window.addEventListener("beforeunload", ev => { if (sucio) { ev.preventDefault(); ev.returnValue = ""; } });
+
+  function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
+  async function exportar(btn, fn) { try { btn.disabled = true; leerContrib(); await fn(st, A, calc && calc.porParam.length ? calc : null); sucio = false; } catch (e) { toast(e.message || "No se pudo exportar"); } finally { btn.disabled = false; } }
+  $("btnPdf").addEventListener("click", () => exportar($("btnPdf"), MonoIO.pdf));
+  $("btnXls").addEventListener("click", () => exportar($("btnXls"), MonoIO.excel));
+
+  // ---------- Importar ----------
+  function soltar(zona, input, fn) {
+    input.addEventListener("change", () => { if (input.files.length) fn([...input.files]); input.value = ""; });
+    ["dragenter", "dragover"].forEach(e => zona.addEventListener(e, ev => { ev.preventDefault(); zona.classList.add("on"); }));
+    ["dragleave", "drop"].forEach(e => zona.addEventListener(e, ev => { ev.preventDefault(); zona.classList.remove("on"); }));
+    zona.addEventListener("drop", ev => { if (ev.dataTransfer.files.length) fn([...ev.dataTransfer.files]); });
+  }
+  soltar($("drop1"), $("fComp"), async files => {
+    $("impRes").innerHTML = `<p class="muted">Leyendo ${files.length} archivo(s)…</p>`;
+    try {
+      const r = await MonoIO.leerComprobantes(files);
+      if (!r.lista.length) { $("impRes").innerHTML = `<ul class="cruces"><li class="rojo">No se encontraron comprobantes. ${r.errores.map(esc).join(" ")}</li></ul>`; return; }
+      const porMes = {}; r.lista.forEach(x => { const k = x.y + "-" + String(x.m).padStart(2, "0"); porMes[k] = (porMes[k] || 0) + x.importe; });
+      const d0 = String(r.desde), d1 = String(r.hasta);
+      const m0 = MONO.ym(+d0.slice(0, 4), +d0.slice(4, 6)), m1 = MONO.ym(+d1.slice(0, 4), +d1.slice(4, 6));
+      // Los meses del rango del archivo sin comprobantes quedan en 0; los ajustes no se tocan
+      for (let i = m0; i <= m1; i++) { const k = MONO.ymKey(i); st.meses[k] = st.meses[k] || {}; st.meses[k].arca = MONO.r2(porMes[k] || 0); }
+      sucio = true; armarGrilla(); calcular();
+      const g = A.grilla, fuera = r.lista.filter(x => { const i = MONO.ym(x.y, x.m); return i < g[0] || i > g[g.length - 1]; }).length;
+      const plural = { "Factura": "facturas", "Nota de crédito": "notas de crédito", "Nota de débito": "notas de débito", "Recibo": "recibos", "Otro": "otros" };
+      const clases = Object.entries(r.porClase).map(([k, n]) => n + " " + (n > 1 ? plural[k] : k.toLowerCase())).join(" · ");
+      const items = [
+        `<li class="verde">${r.lista.length} comprobantes del ${String(r.desde).replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")} al ${String(r.hasta).replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")}: ${esc(clases)}. Puntos de venta: ${r.puntos.map(p => String(p).padStart(4, "0")).join(", ") || "—"}. Total neto ${fmt(r.lista.reduce((a, x) => a + x.importe, 0))}.</li>`,
+        r.duplicados ? `<li class="amarillo">${r.duplicados} comprobante(s) repetido(s) descartado(s).</li>` : "",
+        r.porClase.Recibo ? `<li class="amarillo">Hay ${r.porClase.Recibo} recibo(s) sumados como ingreso: revisá que no dupliquen facturas.</li>` : "",
+        r.saltos.length ? `<li class="amarillo">Saltos de numeración (puede faltar algún comprobante en el archivo): ${esc(r.saltos.slice(0, 12).join("; "))}${r.saltos.length > 12 ? "…" : ""}</li>` : `<li class="verde">Sin saltos de numeración.</li>`,
+        fuera ? `<li class="amarillo">${fuera} comprobante(s) fuera de los 18 meses que se muestran: quedan guardados y se ven si cambiás la recategorización a analizar.</li>` : "",
+        r.errores.length ? `<li class="rojo">${esc(r.errores.slice(0, 6).join(" · "))}</li>` : ""
+      ].join("");
+      $("impRes").innerHTML = `<ul class="cruces">${items}</ul><div class="btns" style="margin-top:10px"><button type="button" onclick="document.querySelector('[data-tab=control]').click()">Ver en Control y margen</button></div>`;
+    } catch (e) { $("impRes").innerHTML = `<ul class="cruces"><li class="rojo">${esc(e.message)}</li></ul>`; }
+  });
+  soltar($("drop2"), $("fRep"), async files => {
+    try {
+      const est = await MonoIO.leerReporte(files[0]);
+      st = Object.assign(nuevo(), est); st.contrib = Object.assign(nuevo().contrib, est.contrib); st.params = Object.assign(nuevo().params, est.params); st.cruces = Object.assign(nuevo().cruces, est.cruces);
+      escribirForm(); armarGrilla(); calcular(); sucio = false;
+      $("repRes").innerHTML = `<ul class="cruces"><li class="verde">Reporte recuperado: ${esc(st.contrib.nombre || "sin nombre")}${st.contrib.cuit ? " · CUIT " + esc(st.contrib.cuit) : ""}. Podés agregar los meses nuevos e importar Mis Comprobantes encima.</li></ul><div class="btns" style="margin-top:10px"><button type="button" onclick="document.querySelector('[data-tab=control]').click()">Ver en Control y margen</button></div>`;
+    } catch (e) { $("repRes").innerHTML = `<ul class="cruces"><li class="rojo">${esc(e.message)}</li></ul>`; }
+  });
+
+  // ---------- Tabla ----------
+  $("tVig").textContent = "Vigente desde el " + dmy(D.escala.vigenciaDesde) + " según ARCA. IIBB Córdoba (Régimen Simplificado) desde el " + dmy(D.cordoba.vigenciaDesde) + ", " + D.cordoba.norma + ". Verificado el " + dmy(D.escala.verificado) + ".";
+  const n0 = v => Number(v).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  $("tTabla").tBodies[0].innerHTML = CATS.map(c => `<tr><td class="num"><b>${c.cat}</b></td><td class="r">${n0(c.ingresos)}</td><td class="r">${c.superficie} m²</td><td class="r">${c.energia.toLocaleString("es-AR")} kWh</td><td class="r">${n0(c.alquileres)}</td>
+    <td class="r">${n0(c.impServicios)}</td><td class="r">${n0(c.impVenta)}</td><td class="r">${n0(c.sipa)}</td><td class="r">${n0(c.obraSocial)}</td><td class="r"><b>${n0(c.impServicios + c.sipa + c.obraSocial)}</b></td><td class="r"><b>${n0(c.impVenta + c.sipa + c.obraSocial)}</b></td><td class="r">${n0(D.cordoba.montos[c.cat])}</td></tr>`).join("");
+  $("tPU").textContent = "$ " + n0(CATS[CATS.length - 1].precioUnitario);
+
+  // ---------- Inicio ----------
+  escribirForm(); armarGrilla(); leerContrib(); calcular();
+  const h = location.hash.slice(1); tab(["control", "calculadora", "tabla", "importar"].includes(h) ? h : "control");
+}
+</script>
+</body>
+</html>
