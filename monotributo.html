@@ -71,7 +71,7 @@
           <div class="field"><span class="lbl">Referencias</span><div class="legend"><span><i style="background:var(--sky2)"></i>Anterior</span><span><i style="background:var(--brand)"></i>Próxima</span><span><i style="background:repeating-linear-gradient(135deg,#fff,#fff 3px,#d6e9f1 3px,#d6e9f1 6px);border:1px solid #cfe0ea"></i>En curso / futuro</span></div></div>
         </div>
         <div class="scroll">
-          <table class="grid" id="grid"><thead><tr><th>Mes</th><th class="r">Según ARCA</th><th class="r">Ajuste (+/−)</th><th class="r">Total del mes</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+          <table class="grid" id="grid"><thead><tr><th>Mes</th><th class="r">Según ARCA</th><th class="r">Ajuste (+/−)</th><th class="r" style="white-space:nowrap">Total del mes</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
         </div>
         <small class="muted">Los vacíos cuentan como cero. Podés cargar todo en un solo mes. "Según ARCA" se completa al importar Mis Comprobantes y también se puede editar.</small>
       </section>
@@ -293,7 +293,10 @@
     const sel = A.catSel, mg = A.margen, elegida = !!c.catActual;
     const v = $("verdict");
     v.className = "verdict " + (mg >= 0 ? "ok" : "bad");
-    v.innerHTML = A.vProx.menos6
+    if (A.ultimo == null) v.className = "verdict";
+    v.innerHTML = A.ultimo == null
+      ? `<span>Cargá la facturación por mes o importá Mis Comprobantes (pestaña Importar) para ver el margen.</span>`
+      : A.vProx.menos6
       ? `<span>Menos de 6 meses de actividad en el período: no corresponde recategorizar.</span>`
       : mg >= 0
         ? `<span>${elegida ? "En la categoría " + sel + " le quedan" : "Le corresponde la " + sel + "; le quedan"}</span><span class="v">${fmt(mg)}</span><span>para facturar hasta ${MONO.ymLargo(A.prox.hasta)}${A.porMes > 0 ? (A.restantes === 1 ? " (el mes que falta)" : " · en promedio " + fmt(A.porMes) + " por mes en los " + A.restantes + " meses que faltan") : ""}.</span>`

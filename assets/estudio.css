@@ -190,3 +190,4 @@ table.esc tr.sel td:first-child { box-shadow: inset 4px 0 0 var(--brand); font-w
 .stickyside { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 960px) { .stickyside { position: static; } }
 .scroll { overflow-x: auto; }
+.verdict:not(.ok):not(.bad) { background: var(--sunken); border: 1px solid var(--line); color: var(--muted); }
