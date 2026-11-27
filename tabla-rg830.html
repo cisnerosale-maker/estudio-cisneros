@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabla RG 830 · Estudio Cisneros</title>
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/estudio.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img src="assets/logo.jpg" alt="Estudio Cisneros" width="175" height="62">
+      <div class="sub">Contadores Públicos · Asesoramiento impositivo y contable<br>Marcos Juárez · Córdoba</div>
+    </div>
+    <nav class="tabs" aria-label="Secciones">
+      <a href="index.html">Retenciones RG 830</a>
+      <a href="tabla-rg830.html" aria-current="page">Tabla RG 830</a>
+    </nav>
+  </header>
+
+  <div class="page-head">
+    <div>
+      <h1>Anexo VIII · Alícuotas y montos no sujetos</h1>
+      <p id="vig"></p>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>Conceptos sujetos a retención</h2>
+    <div class="tbl-wrap">
+      <table class="ref">
+        <thead><tr><th>Código</th><th>Inc. Anexo II</th><th>Concepto</th><th class="r">Inscriptos</th><th class="r">No inscriptos</th><th class="r">Monto no sujeto</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <p class="note">Borde celeste: conceptos más usados en el estudio. 25 % / 28 %: 28 % para personas humanas y sucesiones indivisas, 25 % para el resto. A no inscriptos no se les deduce monto no sujeto, salvo los códigos 112 y 113.</p>
+  </section>
+
+  <div class="two">
+    <section class="panel">
+      <h2>Escala general</h2>
+      <p class="note">Códigos 25, 110, 116 y 124 (inscriptos), sobre el importe sujeto del mes.</p>
+      <div class="tbl-wrap"><table class="ref"><thead><tr><th class="r">Más de $</th><th class="r">A $</th><th class="r">Retendrán $</th><th class="r">Más el %</th><th class="r">S/ excedente de $</th></tr></thead><tbody id="eg"></tbody></table></div>
+    </section>
+    <section class="panel">
+      <h2>Escala código 119</h2>
+      <p class="note">Profesiones liberales y oficios (inscriptos), desde el 01/10/2023 (RG 5423).</p>
+      <div class="tbl-wrap"><table class="ref"><thead><tr><th class="r">Más de $</th><th class="r">A $</th><th class="r">Retendrán $</th><th class="r">Más el %</th><th class="r">S/ excedente de $</th></tr></thead><tbody id="e119"></tbody></table></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Reglas generales</h2>
+    <ul class="note" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+      <li><b>Retención mínima:</b> $ 240; para alquileres de inmuebles urbanos a no inscriptos, $ 1.020. Si el cálculo da menos, no se retiene.</li>
+      <li><b>Base:</b> importe neto de IVA de cada pago.</li>
+      <li><b>Inscriptos:</b> se suman los pagos del mes calendario al mismo beneficiario por el mismo concepto, se resta el monto no sujeto, se aplica la alícuota o la escala y se descuentan las retenciones ya practicadas en el mes.</li>
+      <li><b>No inscriptos:</b> alícuota sobre cada pago, sin monto no sujeto (salvo códigos 112 y 113).</li>
+      <li><b>Arrendamientos rurales:</b> sin el código de registración del contrato en el Registro Fiscal de Tierras Rurales Explotadas, se aplica la mayor alícuota del concepto sin monto no sujeto (RG 4096).</li>
+      <li><b>Monotributistas:</b> no están alcanzados por la RG 830.</li>
+      <li><b>Derechos de autor (cód. 110):</b> sin retención hasta $ 50.000 acumulados en el año fiscal por agente; superado eso, monto no sujeto mensual de $ 10.000.</li>
+      <li><b>Intereses por incumplimientos:</b> misma alícuota y mínimo del concepto que los origina (salvo incisos a y d).</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <div><b>Estudio Cisneros</b><br>Tucumán 488 · Marcos Juárez · Córdoba · Argentina</div>
+    <div>Teléfono <a href="tel:+543472455112">03472-455112</a> · Celular <a href="https://wa.me/543472433275" target="_blank" rel="noopener">3472433275</a><br><a href="mailto:estudio@estcisneros.com.ar">estudio@estcisneros.com.ar</a></div>
+  </footer>
+</div>
+<script src="assets/rg830.js"></script>
+<script>
+(function () {
+  "use strict";
+  const n0 = v => v === Infinity ? "en adelante" : Number(v).toLocaleString("es-AR");
+  const pct = p => typeof p === "number" ? String(p).replace(".", ",") + " %" : p === "e" ? "25 % / 28 %" : p === "escala119" ? "Escala 119" : "Escala";
+  document.getElementById("vig").textContent = RG830.vigencia + " Verificado el " + RG830.verificado + ".";
+  document.getElementById("tb").innerHTML = RG830.conceptos.map(c =>
+    `<tr class="${RG830.masUsados.includes(c.id) ? "fav" : ""}"><td class="num">${c.cod}</td><td>${c.inc}</td><td>${c.nombre}${c.nota ? `<br><small class="muted">${c.nota}</small>` : ""}</td>
+     <td class="r">${pct(c.ins)}</td><td class="r">${pct(c.noIns)}</td><td class="r">${c.mns ? "$ " + n0(c.mns) : "—"}</td></tr>`).join("");
+  const esc = t => t.map(f => `<tr><td class="r">${n0(f[0])}</td><td class="r">${n0(f[1])}</td><td class="r">${n0(f[2])}</td><td class="r">${f[3]} %</td><td class="r">${n0(f[4])}</td></tr>`).join("");
+  document.getElementById("eg").innerHTML = esc(RG830.escalaGeneral);
+  document.getElementById("e119").innerHTML = esc(RG830.escala119);
+})();
+</script>
+</body>
+</html>

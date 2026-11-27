@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retenciones RG 830 · Estudio Cisneros</title>
+<meta name="description" content="Cálculo de retenciones del Impuesto a las Ganancias según RG 830, con exportación a PDF y Excel.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/estudio.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <img src="assets/logo.jpg" alt="Estudio Cisneros" width="175" height="62">
+      <div class="sub">Contadores Públicos · Asesoramiento impositivo y contable<br>Marcos Juárez · Córdoba</div>
+    </div>
+    <nav class="tabs" aria-label="Secciones">
+      <a href="index.html" aria-current="page">Retenciones RG 830</a>
+      <a href="tabla-rg830.html">Tabla RG 830</a>
+    </nav>
+  </header>
+
+  <div class="page-head">
+    <div>
+      <h1>Retenciones de Ganancias · RG 830</h1>
+      <p>Cargá el comprobante y el concepto: el cálculo se hace solo, con el detalle paso a paso. Los datos no se guardan en ningún lado; quedan solo en esta pantalla hasta que exportes.</p>
+    </div>
+  </div>
+
+  <div class="calc">
+    <div class="col">
+      <!-- 1. Concepto -->
+      <section class="panel" aria-labelledby="h1c">
+        <h2 id="h1c"><span class="n">1</span>Tipo de retención</h2>
+        <div class="fields">
+          <div class="field full">
+            <label for="concepto">Concepto (Anexo VIII RG 830)</label>
+            <select id="concepto"></select>
+            <small id="conceptoInfo"></small>
+          </div>
+          <div class="field full">
+            <span class="lbl">Condición del beneficiario en Ganancias</span>
+            <div class="seg" role="radiogroup">
+              <label><input type="radio" name="condicion" value="insc" checked> Inscripto</label>
+              <label><input type="radio" name="condicion" value="noinsc"> No inscripto</label>
+              <label><input type="radio" name="condicion" value="mono"> Monotributista</label>
+              <label><input type="radio" name="condicion" value="exento"> Exento / con certificado de exclusión</label>
+            </div>
+          </div>
+          <div class="field full" id="boxSujeto" hidden>
+            <span class="lbl">Tipo de sujeto (define la alícuota de no inscriptos)</span>
+            <div class="seg">
+              <label><input type="radio" name="tipoSujeto" value="ph" checked> Persona humana o sucesión indivisa (28 %)</label>
+              <label><input type="radio" name="tipoSujeto" value="otro"> Sociedad u otro sujeto (25 %)</label>
+            </div>
+          </div>
+          <div class="field full" id="boxTire" hidden>
+            <label class="check"><input type="checkbox" id="tire" checked> <span>El contrato tiene código de registración en el <b>Registro Fiscal de Tierras Rurales Explotadas</b> (RG 4096)</span></label>
+            <small>Si no lo tiene, se aplica la mayor alícuota del concepto (25 % o 28 %) sin monto no sujeto. El registro alcanza a tierras destinadas a granos y legumbres secas.</small>
+          </div>
+          <div class="field full" id="boxMns">
+            <span class="lbl">¿Corresponde deducir el monto no sujeto a retención?</span>
+            <div class="seg">
+              <label><input type="radio" name="mns" value="si" checked> Sí, deducir <span class="num" id="mnsMonto"></span></label>
+              <label><input type="radio" name="mns" value="no"> No (ya se dedujo en otro pago del mes)</label>
+            </div>
+            <small id="mnsInfo"></small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Comprobante -->
+      <section class="panel" aria-labelledby="h2c">
+        <h2 id="h2c"><span class="n">2</span>Comprobante</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="neto">Importe neto gravado / neto sin IVA</label>
+            <input type="text" id="neto" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off">
+            <small>Base de la retención.</small>
+          </div>
+          <div class="field">
+            <label for="total">Importe total factura</label>
+            <input type="text" id="total" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off">
+            <small id="ivaInfo">Para calcular el importe a pagar.</small>
+          </div>
+          <div class="field">
+            <label for="fecha">Fecha factura</label>
+            <input type="date" id="fecha">
+          </div>
+          <div class="field">
+            <label for="fechaPago">Fecha de pago</label>
+            <input type="date" id="fechaPago">
+            <small>La retención se practica al momento del pago.</small>
+          </div>
+          <div class="field">
+            <label for="tipoComp">Tipo de comprobante</label>
+            <select id="tipoComp">
+              <option>Factura A</option><option>Factura B</option><option>Factura C</option><option>Factura M</option>
+              <option>Factura de crédito electrónica</option><option>Recibo</option><option>Liquidación</option><option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="nroComp">Número de factura</label>
+            <input type="text" id="nroComp" placeholder="00001-00001234" autocomplete="off">
+          </div>
+        </div>
+        <details class="more" id="boxAcum">
+          <summary>Otros pagos del mes al mismo beneficiario por el mismo concepto</summary>
+          <div class="fields">
+            <div class="field">
+              <label for="pagosAnt">Pagos anteriores del mes (netos de IVA)</label>
+              <input type="text" id="pagosAnt" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="retAnt">Retenciones ya practicadas en el mes</label>
+              <input type="text" id="retAnt" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off">
+            </div>
+            <div class="field full"><div class="hint">Para inscriptos, la RG 830 suma todos los pagos del mes calendario, resta una sola vez el monto no sujeto y descuenta lo ya retenido. Si cargás los pagos anteriores acá, dejá el monto no sujeto en "Sí".</div></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3. Datos para la constancia -->
+      <section class="panel" aria-labelledby="h3c">
+        <h2 id="h3c"><span class="n">3</span>Datos para la constancia <span class="muted" style="font-weight:500;font-size:13px">(opcional)</span></h2>
+        <div class="fields">
+          <div class="field">
+            <label for="agNombre">Agente de retención (quien paga)</label>
+            <input type="text" id="agNombre" placeholder="Razón social" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="agCuit">CUIT del agente</label>
+            <input type="text" id="agCuit" inputmode="numeric" placeholder="30-00000000-0" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="beNombre">Beneficiario (proveedor)</label>
+            <input type="text" id="beNombre" placeholder="Apellido y nombre o razón social" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="beCuit">CUIT del beneficiario</label>
+            <input type="text" id="beCuit" inputmode="numeric" placeholder="20-00000000-0" autocomplete="off">
+          </div>
+          <div class="field full">
+            <label for="obs">Observaciones</label>
+            <textarea id="obs" placeholder="Ej.: campo, contrato, período del alquiler, orden de pago…"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Resultado -->
+    <aside class="col result" aria-live="polite">
+      <section class="panel" id="resultado">
+        <h2>Resultado</h2>
+        <div class="big" id="bigBox"><span class="k">Retención a practicar</span><span class="v" id="vRet">$ 0,00</span></div>
+        <div class="pair">
+          <div class="mini"><div class="k">Importe a pagar</div><div class="v" id="vPagar">—</div></div>
+          <div class="mini"><div class="k">Alícuota</div><div class="v" id="vAlic">—</div></div>
+        </div>
+        <div class="tags" id="tags"></div>
+        <table class="det" id="det"><tbody></tbody></table>
+        <ul class="avisos" id="avisos"></ul>
+        <div class="btns noprint">
+          <button type="button" id="btnPdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>Descargar PDF</button>
+          <button type="button" id="btnXls" class="sec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Descargar Excel</button>
+          <button type="button" id="btnLimpiar" class="sec">Limpiar</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <a href="#resultado" class="mbar noprint" id="mbar"><span>Retención</span><b class="num" id="mRet">$ 0,00</b><span>Ver detalle ↓</span></a>
+
+  <p class="note">Montos del Anexo VIII de la RG (AFIP) 830: régimen general vigente para pagos desde el 01/08/2019 (RG 4525) y escala del código 119 desde el 01/10/2023 (RG 5423); verificados el <span id="verif"></span>. El cálculo es una herramienta de trabajo: la retención se declara e ingresa por el sistema de ARCA que use el agente, que también emite el certificado oficial.</p>
+
+  <footer class="foot">
+    <div><b>Estudio Cisneros</b><br>Tucumán 488 · Marcos Juárez · Córdoba · Argentina</div>
+    <div>Teléfono <a href="tel:+543472455112">03472-455112</a> · Celular <a href="https://wa.me/543472433275" target="_blank" rel="noopener">3472433275</a><br><a href="mailto:estudio@estcisneros.com.ar">estudio@estcisneros.com.ar</a></div>
+  </footer>
+</div>
+
+<script src="assets/rg830.js"></script>
+<script src="assets/exportar.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const fmt = n => n == null || isNaN(n) ? "—" : "$ " + Number(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtN = n => Number(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // "1.234.567,89" · "1234567,89" · "1234567.89" → número
+  function parse(s) {
+    s = String(s || "").replace(/[$\s]/g, "");
+    if (!s) return 0;
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    const n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  // Concepto: los más usados arriba, después todo el Anexo
+  const sel = $("concepto");
+  const label = c => "Cód. " + c.cod + " · " + (c.corto || c.nombre);
+  const og1 = document.createElement("optgroup"); og1.label = "Más usados";
+  RG830.masUsados.forEach(id => { const c = RG830.porId(id); og1.appendChild(new Option(label(c), c.id)); });
+  const og2 = document.createElement("optgroup"); og2.label = "Todos los conceptos del Anexo VIII";
+  RG830.conceptos.forEach(c => og2.appendChild(new Option("Cód. " + c.cod + " · inc. " + c.inc + " · " + c.nombre, "all:" + c.id)));
+  sel.append(og1, og2);
+  $("verif").textContent = RG830.verificado;
+
+  const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $("fechaPago").value = hoy;
+
+  const radio = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value;
+  const conceptoId = () => sel.value.replace(/^all:/, "");
+  const pctTxt = p => typeof p === "number" ? String(p).replace(".", ",") + " %" : p === "e" ? "25 % / 28 %" : p === "escala119" ? "escala cód. 119" : "escala general";
+
+  function cuitOk(s) {
+    const d = String(s).replace(/\D/g, "");
+    if (d.length !== 11) return false;
+    const m = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+    let sum = 0; for (let i = 0; i < 10; i++) sum += +d[i] * m[i];
+    let v = 11 - (sum % 11); if (v === 11) v = 0; if (v === 10) v = 9;
+    return v === +d[10];
+  }
+  const cuitFmt = s => { const d = String(s).replace(/\D/g, ""); return d.length === 11 ? d.slice(0, 2) + "-" + d.slice(2, 10) + "-" + d.slice(10) : s; };
+  const nroFmt = s => { const m = String(s).trim().match(/^(\d{1,5})\D+(\d{1,8})$/); return m ? m[1].padStart(5, "0") + "-" + m[2].padStart(8, "0") : s; };
+
+  let ultimo = null;
+
+  function leer() {
+    return {
+      concepto: conceptoId(), condicion: radio("condicion"), tipoSujeto: radio("tipoSujeto"),
+      tire: $("tire").checked, deduceMns: radio("mns") !== "no",
+      base: parse($("neto").value), total: parse($("total").value),
+      pagosAnt: parse($("pagosAnt").value), retAnt: parse($("retAnt").value),
+      fecha: $("fecha").value, fechaPago: $("fechaPago").value, tipoComp: $("tipoComp").value, nroComp: $("nroComp").value.trim(),
+      agNombre: $("agNombre").value.trim(), agCuit: $("agCuit").value.trim(), beNombre: $("beNombre").value.trim(), beCuit: $("beCuit").value.trim(),
+      obs: $("obs").value.trim()
+    };
+  }
+
+  function render() {
+    const e = leer();
+    const c = RG830.porId(e.concepto);
+    // Mostrar u ocultar opciones según concepto y condición
+    $("boxSujeto").hidden = !(e.condicion === "noinsc" && c.noIns === "e") && !(c.rural && e.condicion === "insc" && !e.tire && c.noIns === "e");
+    $("boxTire").hidden = !(c.rural && e.condicion === "insc");
+    const mnsPosible = c.mns > 0 && ((e.condicion === "insc" && !(c.rural && !e.tire)) || (e.condicion === "noinsc" && c.mnsAmbos));
+    document.querySelectorAll('input[name="mns"]').forEach(r => r.disabled = !mnsPosible);
+    $("mnsMonto").textContent = c.mns > 0 ? "(" + fmt(c.mns) + ")" : "";
+    $("mnsInfo").textContent = !c.mns ? "Este concepto no tiene monto no sujeto." :
+      e.condicion === "noinsc" && !c.mnsAmbos ? "A no inscriptos no se les deduce monto no sujeto." :
+      e.condicion === "insc" && c.rural && !e.tire ? "Sin registro TIRE no se deduce monto no sujeto." :
+      "El monto no sujeto es mensual: se deduce una sola vez por mes, beneficiario y concepto.";
+    $("conceptoInfo").textContent = "Inciso " + c.inc + " del Anexo II · Inscriptos: " + pctTxt(c.ins) + " · No inscriptos: " + pctTxt(c.noIns) + (c.mns ? " · Monto no sujeto: " + fmt(c.mns) : "");
+    $("boxAcum").hidden = e.condicion === "mono" || e.condicion === "exento";
+
+    ["neto", "total", "pagosAnt", "retAnt"].forEach(id => $(id).classList.toggle("bad", isNaN(parse($(id).value))));
+    ["agCuit", "beCuit"].forEach(id => $(id).classList.toggle("bad", $(id).value.trim() !== "" && !cuitOk($(id).value)));
+
+    const r = RG830.calcular(e);
+    const iva = e.total && e.base ? e.total - e.base : null;
+    $("ivaInfo").textContent = iva != null && !isNaN(iva) ? (iva < 0 ? "Ojo: el total es menor que el neto." : "IVA y otros conceptos: " + fmt(iva)) : "Para calcular el importe a pagar.";
+
+    $("vRet").textContent = $("mRet").textContent = fmt(r.ret);
+    $("bigBox").classList.toggle("zero", !r.ret);
+    const pagar = e.total > 0 ? e.total - r.ret : (e.base > 0 ? e.base - r.ret : null);
+    $("vPagar").textContent = pagar != null ? fmt(pagar) : "—";
+    $("vAlic").textContent = r.aplica ? (r.alicuota || "—") : "No corresponde";
+
+    const tags = [];
+    tags.push("Cód. " + c.cod);
+    if (r.tratamiento) tags.push(r.tratamiento);
+    if (r.aplica) tags.push("Retención mínima " + fmt(r.minimo).replace(",00", ""));
+    $("tags").innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join("");
+
+    const rows = r.pasos.map(p => `<tr class="${p.tipo === "sub" ? "sub" : ""}"><td>${p.k}</td><td>${p.v < 0 ? "− " + fmt(-p.v) : fmt(p.v)}</td></tr>`);
+    if (r.aplica && r.pasos.length) rows.push(`<tr class="tot"><td>Retención a practicar</td><td>${fmt(r.ret)}</td></tr>`);
+    if (r.aplica && e.total > 0) rows.push(`<tr><td>Total factura</td><td>${fmt(e.total)}</td></tr><tr class="sub"><td>Importe a pagar al beneficiario</td><td>${fmt(e.total - r.ret)}</td></tr>`);
+    $("det").tBodies[0].innerHTML = rows.join("");
+    $("avisos").innerHTML = r.avisos.map(a => `<li class="${/^Elegí|^Cargá/.test(a) ? "info" : ""}">${a}</li>`).join("");
+
+    const listo = r.pasos.length > 0 || !r.aplica && (e.condicion === "mono" || e.condicion === "exento");
+    $("btnPdf").disabled = $("btnXls").disabled = !listo;
+    ultimo = { e, r, c, pagar };
+  }
+
+  document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", render));
+  document.querySelectorAll("input[type=radio], input[type=checkbox], select").forEach(el => el.addEventListener("change", render));
+  // Formatear al salir del campo
+  ["neto", "total", "pagosAnt", "retAnt"].forEach(id => $(id).addEventListener("blur", () => { const n = parse($(id).value); if ($(id).value.trim() && !isNaN(n)) $(id).value = fmtN(n); render(); }));
+  ["agCuit", "beCuit"].forEach(id => $(id).addEventListener("blur", () => { $(id).value = cuitFmt($(id).value); render(); }));
+  $("nroComp").addEventListener("blur", () => { $("nroComp").value = nroFmt($("nroComp").value); render(); });
+
+  $("btnLimpiar").addEventListener("click", () => {
+    ["neto", "total", "pagosAnt", "retAnt", "fecha", "nroComp", "beNombre", "beCuit", "obs"].forEach(id => $(id).value = "");
+    $("fechaPago").value = hoy;
+    render();
+    $("neto").focus();
+  });
+
+  function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+  $("btnPdf").addEventListener("click", async () => {
+    try { $("btnPdf").disabled = true; await Exportar.pdf(ultimo); } catch (err) { toast(err.message || "No se pudo generar el PDF"); } finally { render(); }
+  });
+  $("btnXls").addEventListener("click", async () => {
+    try { $("btnXls").disabled = true; await Exportar.excel(ultimo); } catch (err) { toast(err.message || "No se pudo generar el Excel"); } finally { render(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
