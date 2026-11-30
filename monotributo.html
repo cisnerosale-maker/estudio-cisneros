@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/estudio.css">
+<link rel="stylesheet" href="assets/estudio.css?v=20261130">
 </head>
 <body>
 <div class="wrap">
@@ -28,7 +28,7 @@
   <div class="page-head">
     <div>
       <h1>Monotributo</h1>
-      <p>Categoría y cuota, control del margen hasta la próxima recategorización y cruces de exclusión. Los datos quedan solo en esta pantalla: para retomar otro día, exportá el Excel y volvé a importarlo.</p>
+      <p>Categoría y cuota, control del margen hasta la próxima recategorización y cruces de exclusión. Cada contribuyente con CUIT queda guardado <b>en esta computadora</b> (pestaña Guardados), con todos los comprobantes importados; se puede exportar e importar entre máquinas sin reemplazar nada.</p>
     </div>
     <div class="btns noprint">
       <button type="button" id="btnPdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>Descargar PDF</button>
@@ -41,6 +41,8 @@
   <section class="panel" aria-labelledby="hc">
     <h2 id="hc">Contribuyente</h2>
     <div class="fields">
+      <div class="field full"><label for="gAbrir">Análisis guardados en esta computadora</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="gAbrir" style="flex:1;min-width:240px"></select><span class="estado-g muted" id="gEstado" style="font-size:12.5px"></span></div></div>
       <div class="field"><label for="cNombre">Apellido y nombre / razón social</label><input type="text" id="cNombre" autocomplete="off"></div>
       <div class="field"><label for="cCuit">CUIT</label><input type="text" id="cCuit" inputmode="numeric" placeholder="20-00000000-0" autocomplete="off"></div>
       <div class="field"><span class="lbl">Actividad</span>
@@ -59,6 +61,7 @@
     <button type="button" role="tab" data-tab="calculadora" aria-selected="false">Calculadora de categoría</button>
     <button type="button" role="tab" data-tab="tabla" aria-selected="false">Tabla de categorías</button>
     <button type="button" role="tab" data-tab="importar" aria-selected="false">Importar</button>
+    <button type="button" role="tab" data-tab="guardados" aria-selected="false">Guardados</button>
   </div>
 
   <!-- ============ CONTROL ============ -->
@@ -156,15 +159,29 @@
   <section id="tab-importar" class="col" hidden style="display:flex;flex-direction:column;gap:18px">
     <section class="panel">
       <h2>Importa Mis Comprobantes</h2>
-      <p class="note">Subí el Excel de comprobantes <b>emitidos</b> tal como lo bajás de ARCA (se pueden subir varios a la vez). Se agrupa por mes en la columna "Según ARCA"; las notas de crédito restan y los repetidos se descartan. Los ajustes que hayas cargado no se tocan.</p>
+      <p class="note">Subí los comprobantes <b>emitidos</b> tal como los bajás de ARCA, en <b>Excel o CSV</b>, uno o varios años a la vez. El CUIT se toma del archivo y se abre (o se crea) ese contribuyente. Siempre <b>suma</b>: agrega los comprobantes que no estaban (el control es tipo + punto de venta + número), completa los meses sin datos y no borra nada. Las notas de crédito restan. Si un mes tiene un importe cargado a mano, no se toca: te avisa si no coincide.</p>
       <label class="drop" id="drop1"><input type="file" id="fComp" accept=".xlsx,.xls,.csv" multiple hidden><b>Elegí o arrastrá los archivos</b><span class="muted">.xlsx · .xls · .csv</span></label>
       <div id="impRes"></div>
     </section>
     <section class="panel">
       <h2>Importar reporte anterior</h2>
-      <p class="note">Subí un Excel exportado desde esta página para recuperar todo: contribuyente, meses, ajustes, parámetros y cruces.</p>
+      <p class="note">Subí un Excel exportado desde esta página. Si ese CUIT ya está guardado acá, se <b>suman</b> los comprobantes y meses que falten sin pisar lo que ya tenías; si no, se recupera completo.</p>
       <label class="drop" id="drop2"><input type="file" id="fRep" accept=".xlsx" hidden><b>Elegí o arrastrá el reporte</b><span class="muted">Excel exportado con "Descargar Excel"</span></label>
       <div id="repRes"></div>
+    </section>
+  </section>
+
+  <!-- ============ GUARDADOS ============ -->
+  <section id="tab-guardados" class="col" hidden style="display:flex;flex-direction:column;gap:18px">
+    <section class="panel">
+      <h2>Análisis guardados en esta computadora</h2>
+      <p class="note" id="gInfo"></p>
+      <div class="tblwrap"><table class="comp" id="tGuard"><thead><tr><th>Contribuyente</th><th>CUIT</th><th>Categoría</th><th class="r">Comprobantes</th><th>Desde</th><th>Hasta</th><th>Guardado</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="btns" style="margin-top:10px">
+        <button type="button" class="sec" id="btnGExp">Exportar todos</button>
+        <label class="btn sec" style="cursor:pointer">Importar y sumar<input type="file" id="fGImp" accept=".json,application/json" hidden></label>
+      </div>
+      <div class="hint">Importar <b>suma</b>: agrega los contribuyentes que no estén (el control es el CUIT) y, en los que ya están, agrega los comprobantes y meses que falten. Nunca reemplaza un análisis ya hecho.</div>
     </section>
   </section>
 
@@ -176,9 +193,10 @@
   </footer>
 </div>
 
-<script src="assets/monotributo-datos.js"></script>
-<script src="assets/monotributo.js"></script>
-<script src="assets/mono-io.js"></script>
+<script src="assets/monotributo-datos.js?v=20261130"></script>
+<script src="assets/monotributo.js?v=20261130"></script>
+<script src="assets/mono-io.js?v=20261130"></script>
+<script src="assets/mono-base.js?v=20261130"></script>
 <script>
 {
   "use strict";
@@ -220,9 +238,10 @@
   // ---------- Pestañas ----------
   function tab(t) {
     document.querySelectorAll(".subtabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
-    ["control", "calculadora", "tabla", "importar"].forEach(x => { $("tab-" + x).hidden = x !== t; });
+    ["control", "calculadora", "tabla", "importar", "guardados"].forEach(x => { $("tab-" + x).hidden = x !== t; });
     if (location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
     if (t === "control") dibujar();
+    if (t === "guardados") pintarGuardados();
   }
   document.querySelectorAll(".subtabs button").forEach(b => b.addEventListener("click", () => tab(b.dataset.tab)));
 
@@ -264,7 +283,7 @@
       <td><input type="text" class="amount" inputmode="decimal" data-c="ajuste" value="${f.ajuste != null ? fmtN(f.ajuste) : ""}" aria-label="Ajuste ${f.largo}"></td>
       <td class="tot r"></td></tr>`).join("");
     tb.querySelectorAll("input").forEach(inp => {
-      inp.addEventListener("input", () => { const k = inp.closest("tr").dataset.k, v = parse(inp.value); inp.classList.toggle("bad", Number.isNaN(v)); st.meses[k] = st.meses[k] || {}; st.meses[k][inp.dataset.c] = Number.isNaN(v) ? null : v; sucio = true; calcular(); });
+      inp.addEventListener("input", () => { const k = inp.closest("tr").dataset.k, v = parse(inp.value); inp.classList.toggle("bad", Number.isNaN(v)); st.meses[k] = st.meses[k] || {}; st.meses[k][inp.dataset.c] = Number.isNaN(v) ? null : v; if (inp.dataset.c === "arca") delete st.meses[k].origen; sucio = true; calcular(); });
       inp.addEventListener("blur", () => { const v = parse(inp.value); if (v != null && !Number.isNaN(v)) inp.value = fmtN(v); });
       inp.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === "ArrowDown" || ev.key === "ArrowUp") { const rows = [...tb.rows], i = rows.indexOf(inp.closest("tr")); const n = rows[i + (ev.key === "ArrowUp" ? -1 : 1)]; if (n) { ev.preventDefault(); n.querySelector(`input[data-c="${inp.dataset.c}"]`).focus(); } } });
     });
@@ -272,6 +291,7 @@
 
   // ---------- Cálculo y pintado ----------
   function calcular() {
+    if (sucio) programarGuardado();
     A = MONO.analizar(st);
     const c = st.contrib;
     $("sitNota").textContent = MONO.cuota("A", c).nota;
@@ -393,7 +413,12 @@
   $("cCuit").addEventListener("blur", () => { $("cCuit").value = cuitFmt($("cCuit").value); recalc(); });
   $("esc").addEventListener("click", ev => { const tr = ev.target.closest("tr[data-cat]"); if (!tr) return; $("cCat").value = tr.dataset.cat; recalc(); });
   $("btnTraer").addEventListener("click", () => { $("kIngresos").value = fmtN(A.vProx.base); recalc(); });
-  $("btnNuevo").addEventListener("click", () => { if (sucio && !document.getElementById("btnNuevo").dataset.ok) { $("btnNuevo").dataset.ok = "1"; $("btnNuevo").textContent = "¿Borrar todo? Tocá de nuevo"; setTimeout(() => { delete $("btnNuevo").dataset.ok; $("btnNuevo").textContent = "Nuevo"; }, 4000); return; } delete $("btnNuevo").dataset.ok; $("btnNuevo").textContent = "Nuevo"; st = nuevo(); sucio = false; escribirForm(); armarGrilla(); calcular(); $("impRes").innerHTML = $("repRes").innerHTML = ""; });
+  $("btnNuevo").addEventListener("click", () => {
+    guardarYa();
+    if (sucio && !$("btnNuevo").dataset.ok) { $("btnNuevo").dataset.ok = "1"; $("btnNuevo").textContent = "Sin CUIT no se guarda. ¿Borrar? Tocá de nuevo"; setTimeout(() => { delete $("btnNuevo").dataset.ok; $("btnNuevo").textContent = "Nuevo"; }, 4000); return; }
+    delete $("btnNuevo").dataset.ok; $("btnNuevo").textContent = "Nuevo";
+    abrir(nuevo(), null); $("impRes").innerHTML = $("repRes").innerHTML = "";
+  });
   window.addEventListener("beforeunload", ev => { if (sucio) { ev.preventDefault(); ev.returnValue = ""; } });
 
   function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4000); }
@@ -408,39 +433,159 @@
     ["dragleave", "drop"].forEach(e => zona.addEventListener(e, ev => { ev.preventDefault(); zona.classList.remove("on"); }));
     zona.addEventListener("drop", ev => { if (ev.dataTransfer.files.length) fn([...ev.dataTransfer.files]); });
   }
+  const dig = x => String(x == null ? "" : x).replace(/\D/g, "");
+  const ymTxt = k => { const [y, m] = k.split("-"); return ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+m - 1] + "-" + y.slice(2); };
+  const listaMeses = ks => ks.length > 8 ? ks.slice(0, 8).map(ymTxt).join(", ") + " y " + (ks.length - 8) + " más" : ks.map(ymTxt).join(", ");
+  const plural = { "Factura": "facturas", "Nota de crédito": "notas de crédito", "Nota de débito": "notas de débito", "Recibo": "recibos", "Otro": "otros" };
+  const volverBtn = `<div class="btns" style="margin-top:10px"><button type="button" onclick="document.querySelector('[data-tab=control]').click()">Ver en Control y margen</button></div>`;
+  function cargarEstado(est) {
+    const x = Object.assign(nuevo(), est); x.contrib = Object.assign(nuevo().contrib, est.contrib); x.params = Object.assign(nuevo().params, est.params); x.cruces = Object.assign(nuevo().cruces, est.cruces);
+    x.meses = x.meses || {}; x.comprobantes = x.comprobantes || {}; delete x.guardado; return x;
+  }
+  const compAx = c => { const [y, m, d] = c.f.split("-").map(Number); return { y, m, d, cod: typeof c.t === "number" ? c.t : null, tipo: String(c.t), clase: c.c, pv: c.pv, nro: c.n, importe: c.i }; };
+
+  // ---------- Guardado en esta computadora ----------
+  let abierto = null, tG = null;
+  function programarGuardado() { clearTimeout(tG); tG = setTimeout(guardarYa, 700); }
+  function guardarYa() {
+    clearTimeout(tG); if (!sucio) return true;
+    leerContrib();
+    const c = dig(st.contrib.cuit);
+    if (!cuitOk(c)) { $("gEstado").textContent = "Cargá un CUIT válido para que se guarde en esta computadora."; return false; }
+    if (MonoBase.existe(c) && abierto !== c) {
+      $("gEstado").innerHTML = `Ya hay un análisis guardado de ese CUIT: <button type="button" class="sec" id="gAbrirExist" style="padding:3px 8px;font-size:12.5px">Abrir el guardado</button> <button type="button" class="sec" id="gSumarExist" style="padding:3px 8px;font-size:12.5px">Sumar esta pantalla al guardado</button>`;
+      return false;
+    }
+    try { MonoBase.guardar(st); abierto = c; sucio = false; $("gEstado").textContent = "Guardado en esta computadora " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }); pintarSelector(); return true; }
+    catch (e) { $("gEstado").textContent = e.message; return false; }
+  }
+  document.addEventListener("click", ev => {
+    if (ev.target.id === "gAbrirExist") { sucio = false; abrir(cargarEstado(MonoBase.obtener(st.contrib.cuit)), dig(st.contrib.cuit)); }
+    if (ev.target.id === "gSumarExist") { const c = dig(st.contrib.cuit), loc = MonoBase.obtener(c), f = MonoBase.fusionar(loc, st); MonoBase.guardar(loc); sucio = false; abrir(cargarEstado(loc), c); toast("Se sumaron " + f.compNuevos + " comprobantes y " + f.mesesNuevos + " meses al análisis guardado."); }
+    if (ev.target.id === "btnUsarImp") { const ks = ev.target.dataset.meses.split(","); MonoBase.usarImportado(st, ks); sucio = true; armarGrilla(); calcular(); guardarYa(); ev.target.closest("li").innerHTML = "Listo: en " + listaMeses(ks) + " quedó lo importado de ARCA."; }
+  });
+  function abrir(est, cuit) {
+    st = est; abierto = cuit; sucio = false;
+    escribirForm(); armarGrilla(); leerContrib(); calcular(); pintarSelector();
+    $("gEstado").textContent = cuit ? "Abierto desde esta computadora." : "";
+  }
+  function pintarSelector() {
+    const s = $("gAbrir"), l = MonoBase.lista();
+    s.innerHTML = `<option value="">${l.length ? "— Elegí un contribuyente guardado (" + l.length + ") —" : "— Todavía no hay análisis guardados —"}</option>` + l.map(a => `<option value="${dig(a.contrib.cuit)}">${esc(a.contrib.nombre || "(sin nombre)")} · ${cuitFmt(a.contrib.cuit)}</option>`).join("");
+    s.value = abierto && MonoBase.existe(abierto) ? abierto : "";
+  }
+  $("gAbrir").addEventListener("change", () => {
+    const c = $("gAbrir").value; if (!c || c === abierto) return;
+    if (!guardarYa() && sucio && !confirmarPerdida()) { pintarSelector(); return; }
+    abrir(cargarEstado(MonoBase.obtener(c)), c);
+  });
+  let avisoPerdida = 0;
+  function confirmarPerdida() { if (Date.now() - avisoPerdida < 6000) return true; avisoPerdida = Date.now(); toast("Lo que está en pantalla no tiene CUIT y no se guardó. Elegí de nuevo para descartarlo."); return false; }
+
+  // ---------- Importar comprobantes (suma, nunca borra) ----------
   soltar($("drop1"), $("fComp"), async files => {
     $("impRes").innerHTML = `<p class="muted">Leyendo ${files.length} archivo(s)…</p>`;
     try {
       const r = await MonoIO.leerComprobantes(files);
       if (!r.lista.length) { $("impRes").innerHTML = `<ul class="cruces"><li class="rojo">No se encontraron comprobantes. ${r.errores.map(esc).join(" ")}</li></ul>`; return; }
-      const porMes = {}; r.lista.forEach(x => { const k = x.y + "-" + String(x.m).padStart(2, "0"); porMes[k] = (porMes[k] || 0) + x.importe; });
-      const d0 = String(r.desde), d1 = String(r.hasta);
-      const m0 = MONO.ym(+d0.slice(0, 4), +d0.slice(4, 6)), m1 = MONO.ym(+d1.slice(0, 4), +d1.slice(4, 6));
-      // Los meses del rango del archivo sin comprobantes quedan en 0; los ajustes no se tocan
-      for (let i = m0; i <= m1; i++) { const k = MONO.ymKey(i); st.meses[k] = st.meses[k] || {}; st.meses[k].arca = MONO.r2(porMes[k] || 0); }
-      sucio = true; armarGrilla(); calcular();
-      const g = A.grilla, fuera = r.lista.filter(x => { const i = MONO.ym(x.y, x.m); return i < g[0] || i > g[g.length - 1]; }).length;
-      const plural = { "Factura": "facturas", "Nota de crédito": "notas de crédito", "Nota de débito": "notas de débito", "Recibo": "recibos", "Otro": "otros" };
-      const clases = Object.entries(r.porClase).map(([k, n]) => n + " " + (n > 1 ? plural[k] : k.toLowerCase())).join(" · ");
-      const items = [
-        `<li class="verde">${r.lista.length} comprobantes del ${String(r.desde).replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")} al ${String(r.hasta).replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")}: ${esc(clases)}. Puntos de venta: ${r.puntos.map(p => String(p).padStart(4, "0")).join(", ") || "—"}. Total neto ${fmt(r.lista.reduce((a, x) => a + x.importe, 0))}.</li>`,
-        r.duplicados ? `<li class="amarillo">${r.duplicados} comprobante(s) repetido(s) descartado(s).</li>` : "",
-        r.porClase.Recibo ? `<li class="amarillo">Hay ${r.porClase.Recibo} recibo(s) sumados como ingreso: revisá que no dupliquen facturas.</li>` : "",
-        r.saltos.length ? `<li class="amarillo">Saltos de numeración (puede faltar algún comprobante en el archivo): ${esc(r.saltos.slice(0, 12).join("; "))}${r.saltos.length > 12 ? "…" : ""}</li>` : `<li class="verde">Sin saltos de numeración.</li>`,
+      leerContrib();
+      const actual = dig(st.contrib.cuit), cuits = Object.keys(r.cuits).filter(c => r.cuits[c] > 0);
+      const principal = cuits.includes(actual) ? actual : cuits.filter(Boolean).sort((a, b) => r.cuits[b] - r.cuits[a])[0] || "";
+      const bloques = [];
+      // Otros CUIT del lote: se guardan aparte, sin abrirlos
+      cuits.filter(c => c && c !== principal).forEach(c => {
+        const sub = r.lista.filter(x => x.cuit === c), rs = MonoIO.resumenComp(sub);
+        const existia = MonoBase.existe(c);
+        const est = existia ? cargarEstado(MonoBase.obtener(c)) : Object.assign(nuevo(), { contrib: Object.assign(nuevo().contrib, { cuit: cuitFmt(c) }) });
+        const a = MonoBase.agregarComprobantes(est, sub, rs.desde, rs.hasta); MonoBase.guardar(est);
+        bloques.push(`<li class="amarillo">Había comprobantes de otro CUIT (${cuitFmt(c)}): se ${existia ? "sumaron a su análisis guardado" : "guardaron como contribuyente nuevo"} (${a.nuevos} nuevos, ${a.yaEstaban} ya estaban). Lo abrís desde “Análisis guardados”.</li>`);
+      });
+      // CUIT principal: se abre (o se crea) y se suman los comprobantes
+      if (principal && principal !== actual) {
+        const pantallaVacia = !actual && !Object.keys(st.meses).length;
+        if (!pantallaVacia) guardarYa();
+        if (MonoBase.existe(principal)) abrir(cargarEstado(MonoBase.obtener(principal)), principal);
+        else if (pantallaVacia) { st.contrib.cuit = cuitFmt(principal); escribirForm(); }
+        else abrir(Object.assign(nuevo(), { contrib: Object.assign(nuevo().contrib, { cuit: cuitFmt(principal) }) }), null);
+        bloques.unshift(`<li class="verde">Contribuyente CUIT ${cuitFmt(principal)}${st.contrib.nombre ? " · " + esc(st.contrib.nombre) : ""}${actual && actual !== principal ? " (el archivo no era del CUIT que estaba en pantalla; ese quedó guardado)" : ""}.</li>`);
+      }
+      const sub = r.lista.filter(x => x.cuit === principal || (!x.cuit && !principal) || (!x.cuit && principal));
+      const rs = MonoIO.resumenComp(sub);
+      const a = MonoBase.agregarComprobantes(st, sub, rs.desde, rs.hasta);
+      sucio = true; armarGrilla(); calcular(); guardarYa();
+      const todos = Object.values(st.comprobantes).map(compAx), rt = MonoIO.resumenComp(todos);
+      const clases = Object.entries(rs.porClase).map(([k, n]) => n + " " + (n > 1 ? plural[k] : k.toLowerCase())).join(" · ");
+      const g = A.grilla, fuera = todos.filter(x => { const i = MONO.ym(x.y, x.m); return i < g[0] || i > g[g.length - 1]; }).length;
+      const items = bloques.concat([
+        `<li class="verde">Leídos ${sub.length} comprobantes del ${String(rs.desde).replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")} al ${String(rs.hasta).replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")} (${esc(clases)}). <b>${a.nuevos} nuevos</b>${a.yaEstaban ? " y " + a.yaEstaban + " que ya estaban (no se duplicaron)" : ""}.</li>`,
+        (a.mesesNuevos.length || a.actualizados.length) ? `<li class="verde">${a.mesesNuevos.length ? "Meses completados: " + listaMeses(a.mesesNuevos) + ". " : ""}${a.actualizados.length ? "Meses que sumaron comprobantes: " + listaMeses(a.actualizados) + "." : ""}</li>` : `<li class="verde">No hubo meses nuevos: todo lo del archivo ya estaba.</li>`,
+        r.duplicados ? `<li class="amarillo">${r.duplicados} comprobante(s) repetido(s) entre los archivos subidos: se tomaron una sola vez.</li>` : "",
+        rs.porClase.Recibo ? `<li class="amarillo">Hay ${rs.porClase.Recibo} recibo(s) sumados como ingreso: revisá que no dupliquen facturas.</li>` : "",
+        a.manualDistinto.length ? `<li class="amarillo">Meses con un importe cargado a mano que no coincide con ARCA (se dejó el tuyo): ${a.manualDistinto.map(x => ymTxt(x.k) + " (a mano " + fmt(x.manual) + " · ARCA " + fmt(x.comp) + ")").join("; ")}. <button type="button" class="sec" id="btnUsarImp" data-meses="${a.manualDistinto.map(x => x.k).join(",")}" style="padding:3px 8px;font-size:12.5px">Usar lo de ARCA en esos meses</button></li>` : "",
+        rt.saltos.length ? `<li class="amarillo">Saltos de numeración en todo lo importado (puede faltar algún comprobante o algún año): ${esc(rt.saltos.slice(0, 12).join("; "))}${rt.saltos.length > 12 ? "…" : ""}</li>` : `<li class="verde">Sin saltos de numeración en todo lo importado (${todos.length} comprobantes).</li>`,
         fuera ? `<li class="amarillo">${fuera} comprobante(s) fuera de los 18 meses que se muestran: quedan guardados y se ven si cambiás la recategorización a analizar.</li>` : "",
         r.errores.length ? `<li class="rojo">${esc(r.errores.slice(0, 6).join(" · "))}</li>` : ""
-      ].join("");
-      $("impRes").innerHTML = `<ul class="cruces">${items}</ul><div class="btns" style="margin-top:10px"><button type="button" onclick="document.querySelector('[data-tab=control]').click()">Ver en Control y margen</button></div>`;
+      ]).join("");
+      $("impRes").innerHTML = `<ul class="cruces">${items}</ul>` + volverBtn;
     } catch (e) { $("impRes").innerHTML = `<ul class="cruces"><li class="rojo">${esc(e.message)}</li></ul>`; }
   });
+  // ---------- Importar reporte anterior (suma si el CUIT ya está guardado) ----------
   soltar($("drop2"), $("fRep"), async files => {
     try {
-      const est = await MonoIO.leerReporte(files[0]);
-      st = Object.assign(nuevo(), est); st.contrib = Object.assign(nuevo().contrib, est.contrib); st.params = Object.assign(nuevo().params, est.params); st.cruces = Object.assign(nuevo().cruces, est.cruces);
-      escribirForm(); armarGrilla(); calcular(); sucio = false;
-      $("repRes").innerHTML = `<ul class="cruces"><li class="verde">Reporte recuperado: ${esc(st.contrib.nombre || "sin nombre")}${st.contrib.cuit ? " · CUIT " + esc(st.contrib.cuit) : ""}. Podés agregar los meses nuevos e importar Mis Comprobantes encima.</li></ul><div class="btns" style="margin-top:10px"><button type="button" onclick="document.querySelector('[data-tab=control]').click()">Ver en Control y margen</button></div>`;
+      const est = cargarEstado(await MonoIO.leerReporte(files[0]));
+      const c = dig(est.contrib.cuit);
+      let msg;
+      guardarYa();
+      if (cuitOk(c) && MonoBase.existe(c)) {
+        const loc = MonoBase.obtener(c), f = MonoBase.fusionar(loc, est); MonoBase.guardar(loc); abrir(cargarEstado(loc), c);
+        msg = `Ese CUIT ya estaba guardado: se sumaron ${f.compNuevos} comprobantes y ${f.mesesNuevos} meses que faltaban.${f.mesesConflicto.length ? " En " + listaMeses(f.mesesConflicto) + " el reporte traía otros importes: se dejaron los que ya tenías." : ""}`;
+      } else {
+        abrir(est, null); if (cuitOk(c)) { sucio = true; guardarYa(); }
+        msg = `Reporte recuperado: ${esc(st.contrib.nombre || "sin nombre")}${st.contrib.cuit ? " · CUIT " + esc(st.contrib.cuit) : ""}.${cuitOk(c) ? " Quedó guardado en esta computadora." : ""}`;
+      }
+      $("repRes").innerHTML = `<ul class="cruces"><li class="verde">${msg}</li></ul>` + volverBtn;
     } catch (e) { $("repRes").innerHTML = `<ul class="cruces"><li class="rojo">${esc(e.message)}</li></ul>`; }
   });
+
+  // ---------- Guardados ----------
+  function pintarGuardados() {
+    const l = MonoBase.lista();
+    $("gInfo").textContent = l.length ? l.length + (l.length === 1 ? " contribuyente guardado" : " contribuyentes guardados") + " en esta computadora." : "Todavía no hay análisis guardados. Se guardan solos cuando el contribuyente tiene CUIT.";
+    $("tGuard").tBodies[0].innerHTML = l.map(a => {
+      const cs = Object.values(a.comprobantes || {}), fs = cs.map(c => c.f).sort();
+      const ms = Object.keys(a.meses || {}).filter(k => a.meses[k] && (a.meses[k].arca != null || a.meses[k].ajuste != null)).sort();
+      const d0 = fs[0] ? dmy(fs[0]) : ms[0] ? ymTxt(ms[0]) : "—", d1 = fs.length ? dmy(fs[fs.length - 1]) : ms.length ? ymTxt(ms[ms.length - 1]) : "—";
+      const c = dig(a.contrib.cuit);
+      return `<tr data-c="${c}"${c === abierto ? ' style="background:var(--mist)"' : ""}><td>${esc(a.contrib.nombre || "(sin nombre)")}</td><td class="num">${cuitFmt(c)}</td><td>${esc(a.contrib.catActual || "—")}</td><td class="r">${cs.length}</td><td>${d0}</td><td>${d1}</td><td>${a.guardado ? new Date(a.guardado).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</td>
+        <td style="white-space:nowrap"><button type="button" class="sec" data-abrir style="padding:3px 8px;font-size:12.5px">Abrir</button> <button type="button" class="del" title="Borrar de esta computadora" aria-label="Borrar de esta computadora">×</button></td></tr>`;
+    }).join("") || `<tr><td colspan="8" class="muted" style="padding:10px 5px">Sin análisis guardados.</td></tr>`;
+  }
+  $("tGuard").addEventListener("click", ev => {
+    const tr = ev.target.closest("tr[data-c]"); if (!tr) return;
+    if (ev.target.closest("[data-abrir]")) { if (!guardarYa() && sucio && !confirmarPerdida()) return; abrir(cargarEstado(MonoBase.obtener(tr.dataset.c)), tr.dataset.c); tab("control"); return; }
+    const b = ev.target.closest(".del"); if (!b) return;
+    if (tr.dataset.ok) { MonoBase.borrar(tr.dataset.c); if (abierto === tr.dataset.c) { abierto = null; sucio = true; } pintarGuardados(); pintarSelector(); toast("Borrado de esta computadora."); return; }
+    tr.dataset.ok = "1"; b.textContent = "¿Borrar?"; b.style.color = "var(--bad)"; setTimeout(() => { if (tr.isConnected) { delete tr.dataset.ok; b.textContent = "×"; b.style.color = ""; } }, 4000);
+  });
+  $("btnGExp").addEventListener("click", () => {
+    guardarYa();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([MonoBase.exportar()], { type: "application/json" }));
+    a.download = "monotributo-analisis-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + ".json";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("Análisis exportados. En la otra computadora usá “Importar y sumar”.");
+  });
+  $("fGImp").addEventListener("change", async ev => {
+    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    try {
+      guardarYa();
+      const r = MonoBase.importar(JSON.parse(await f.text()));
+      if (abierto && MonoBase.existe(abierto) && !sucio) abrir(cargarEstado(MonoBase.obtener(abierto)), abierto);
+      pintarGuardados(); pintarSelector();
+      toast(`Importado: ${r.nuevos} contribuyentes nuevos; en ${r.sumados} ya guardados se sumaron ${r.compNuevos} comprobantes.${r.conflictos ? " En " + r.conflictos + " meses había importes distintos: se dejaron los de esta computadora." : ""}${r.sinCuit ? " " + r.sinCuit + " sin CUIT no se importaron." : ""}`);
+    } catch (e) { toast(e.message || "No se pudo leer el archivo."); }
+  });
+  pintarSelector();
+  window.addEventListener("pagehide", () => { try { guardarYa(); } catch (e) {} });
 
   // ---------- Tabla ----------
   $("tVig").textContent = "Vigente desde el " + dmy(D.escala.vigenciaDesde) + " según ARCA. IIBB Córdoba (Régimen Simplificado) desde el " + dmy(D.cordoba.vigenciaDesde) + ", " + D.cordoba.norma + ". Verificado el " + dmy(D.escala.verificado) + ".";
@@ -451,7 +596,7 @@
 
   // ---------- Inicio ----------
   escribirForm(); armarGrilla(); leerContrib(); calcular();
-  const h = location.hash.slice(1); tab(["control", "calculadora", "tabla", "importar"].includes(h) ? h : "control");
+  const h = location.hash.slice(1); tab(["control", "calculadora", "tabla", "importar", "guardados"].includes(h) ? h : "control");
 }
 </script>
 </body>

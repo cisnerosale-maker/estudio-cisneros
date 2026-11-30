@@ -65,44 +65,88 @@
       moneda: f(/^moneda$/), tc: f(/tipo (de )?cambio/)
     };
   }
-  async function leerComprobantes(archivos) {
+  /* CSV de Mis Comprobantes: separado por ";" (o ","), con comillas y coma decimal */
+  function leerCSV(texto) {
+    const lineas = texto.replace(/^\uFEFF/, "").split(/\r?\n/);
+    const cab = lineas.find(l => l.trim()) || "";
+    const sep = (cab.match(/;/g) || []).length >= (cab.match(/,/g) || []).length ? ";" : ",";
+    return lineas.filter(l => l.trim()).map(l => {
+      const out = []; let cur = "", q = false;
+      for (let i = 0; i < l.length; i++) {
+        const ch = l[i];
+        if (q) { if (ch === '"') { if (l[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+        else if (ch === '"') q = true; else if (ch === sep) { out.push(cur); cur = ""; } else cur += ch;
+      }
+      out.push(cur);
+      return out.map(v => v.trim() === "" ? null : v.trim());
+    });
+  }
+  async function filasDe(file) {
+    const buf = await file.arrayBuffer();
+    if (/\.csv$/i.test(file.name) || /^text\/csv/.test(file.type || "")) {
+      let t = new TextDecoder("utf-8").decode(buf);
+      if (t.includes("\uFFFD")) t = new TextDecoder("windows-1252").decode(buf);
+      return { rows: leerCSV(t), reporte: false };
+    }
     const X = await conXLSX();
-    const vistos = new Set(), lista = [], errores = [];
+    const wb = X.read(buf, { type: "array", cellDates: true });
+    if (wb.SheetNames.includes("_datos")) return { reporte: true };
+    return { rows: X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null }), reporte: false };
+  }
+  // CUIT del emisor: "Mis Comprobantes Emitidos - CUIT 20287150025" (Excel) o el nombre del archivo CSV
+  function cuitDe(file, rows) {
+    for (const r of (rows || []).slice(0, 3)) { const m = String((r || []).filter(Boolean).join(" ")).match(/CUIT\D{0,3}(\d{11})/i); if (m) return m[1]; }
+    let m = file.name.match(/CUIT[_\s-]*(\d{11})/i); if (m) return m[1];
+    m = file.name.match(/emitidos_\d+_(\d{11})_/i); if (m) return m[1];
+    return "";
+  }
+  // Clave única de un comprobante: código de tipo + punto de venta + número
+  const claveComp = x => (x.cod != null && !isNaN(x.cod) ? x.cod : String(x.tipo || "").replace(/\s+/g, "").toLowerCase()) + "|" + (x.pv || 0) + "|" + (x.nro != null && !isNaN(x.nro) ? x.nro : (x.y + "-" + x.m + "-" + x.d + "|" + x.importe));
+
+  async function leerComprobantes(archivos) {
+    const vistos = new Set(), lista = [], errores = [], cuits = {};
     let duplicados = 0;
     for (const file of archivos) {
       try {
-        const wb = X.read(await file.arrayBuffer(), { type: "array", cellDates: true });
-        if (wb.SheetNames.includes("_datos")) { errores.push(file.name + ": es un reporte del estudio; usá \"Importar reporte anterior\"."); continue; }
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+        const fr = await filasDe(file);
+        if (fr.reporte) { errores.push(file.name + ": es un reporte del estudio; usá \"Importar reporte anterior\"."); continue; }
+        const rows = fr.rows;
         const hi = rows.slice(0, 20).findIndex(r => r && r.some(c => /fecha/i.test(String(c || ""))) && r.some(c => /total/i.test(String(c || ""))));
         if (hi < 0) { errores.push(file.name + ": no se encontró la fila de títulos (Fecha / Importe Total)."); continue; }
         const c = columnas(rows[hi]);
         if (c.fecha < 0 || c.total < 0) { errores.push(file.name + ": faltan las columnas de fecha o importe total."); continue; }
+        const cuit = cuitDe(file, rows);
+        let n = 0;
         rows.slice(hi + 1).forEach(r => {
           if (!r) return;
           const fe = fecha(r[c.fecha]); if (!fe) return;
           let imp = importe(r[c.total]); if (isNaN(imp)) { errores.push(file.name + ": importe ilegible (" + r[c.total] + ")"); return; }
           if (c.moneda >= 0 && c.tc >= 0) { const mon = String(r[c.moneda] || "").trim(); const tc = importe(r[c.tc]); if (mon && !/^(\$|pes|ars|peso)/i.test(mon) && tc > 0) imp *= tc; }
-          const tipo = c.tipo >= 0 ? String(r[c.tipo] || "") : "";
+          const tipo = c.tipo >= 0 ? String(r[c.tipo] == null ? "" : r[c.tipo]) : "";
+          const cod = parseInt(tipo, 10);
           let pv = null, nro = null;
           if (c.nro >= 0 && r[c.nro] != null) { const m = String(r[c.nro]).match(/(\d+)\D+(\d+)/); if (m) { pv = +m[1]; nro = +m[2]; } else nro = parseInt(r[c.nro], 10); }
           else { if (c.pv >= 0) pv = parseInt(r[c.pv], 10); if (c.desde >= 0) nro = parseInt(r[c.desde], 10); }
           const cl = clase(tipo);
-          const clave = tipo.replace(/\s+/g, "").toLowerCase() + "|" + pv + "|" + nro;
-          if (nro != null && !isNaN(nro)) { if (vistos.has(clave)) { duplicados++; return; } vistos.add(clave); }
-          lista.push({ y: fe.y, m: fe.m, d: fe.d, tipo, clase: cl.clase, signo: cl.signo, pv, nro, importe: Math.abs(imp) * cl.signo });
+          const x = { y: fe.y, m: fe.m, d: fe.d, tipo, cod: isNaN(cod) ? null : cod, clase: cl.clase, signo: cl.signo, pv, nro, importe: Math.round(Math.abs(imp) * cl.signo * 100) / 100, cuit };
+          const k = (cuit || "") + "#" + claveComp(x);
+          if (vistos.has(k)) { duplicados++; return; } vistos.add(k);
+          lista.push(x); n++;
         });
+        cuits[cuit] = (cuits[cuit] || 0) + n;
       } catch (e) { errores.push(file.name + ": no se pudo leer (" + e.message + ")."); }
     }
-    // Saltos de numeración por tipo y punto de venta
+    return Object.assign(resumenComp(lista), { lista, duplicados, errores, cuits });
+  }
+  // Saltos de numeración, conteo por clase y rango de fechas de una lista de comprobantes
+  function resumenComp(lista) {
     const grupos = {};
-    lista.forEach(x => { if (x.nro == null || isNaN(x.nro)) return; const k = x.tipo + " · PV " + String(x.pv || 0).padStart(4, "0"); (grupos[k] = grupos[k] || []).push(x.nro); });
+    lista.forEach(x => { if (x.nro == null || isNaN(x.nro)) return; const k = (x.cod != null ? x.cod + " " : "") + x.clase + " · PV " + String(x.pv || 0).padStart(4, "0"); (grupos[k] = grupos[k] || []).push(x.nro); });
     const saltos = [];
     Object.entries(grupos).forEach(([k, ns]) => { ns.sort((a, b) => a - b); for (let i = 1; i < ns.length; i++) if (ns[i] - ns[i - 1] > 1) saltos.push(k + ": falta" + (ns[i] - ns[i - 1] > 2 ? "n del " + (ns[i - 1] + 1) + " al " + (ns[i] - 1) : " el " + (ns[i - 1] + 1))); });
     const porClase = {}; lista.forEach(x => { porClase[x.clase] = (porClase[x.clase] || 0) + 1; });
     const fechas = lista.map(x => x.y * 10000 + x.m * 100 + x.d).sort();
-    return { lista, duplicados, errores, saltos, porClase, puntos: [...new Set(lista.map(x => x.pv).filter(v => v != null))].sort((a, b) => a - b), desde: fechas[0], hasta: fechas[fechas.length - 1] };
+    return { saltos, porClase, puntos: [...new Set(lista.map(x => x.pv).filter(v => v != null))].sort((a, b) => a - b), desde: fechas[0], hasta: fechas[fechas.length - 1] };
   }
 
   /* ---------- Importar reporte anterior ---------- */
@@ -111,7 +155,8 @@
     const wb = X.read(await file.arrayBuffer(), { type: "array" });
     const ws = wb.Sheets["_datos"];
     if (!ws || !ws.A1) throw new Error("Este Excel no es un reporte exportado desde esta página.");
-    const d = JSON.parse(String(ws.A1.v));
+    let txt = "", i = 1; while (ws["A" + i]) { txt += String(ws["A" + i].v); i++; }
+    const d = JSON.parse(txt);
     if (d.tipo !== "estudio-cisneros-monotributo") throw new Error("Este Excel no es un reporte de Monotributo del estudio.");
     return d.estado;
   }
@@ -346,12 +391,15 @@
     tab.push([], ["Escala vigente desde " + D().escala.vigenciaDesde + " (ARCA). IIBB Córdoba: " + D().cordoba.norma + "."]);
     const ws5 = X.utils.aoa_to_sheet(tab); ws5["!cols"] = tab[0].map(() => ({ wch: 15 }));
 
-    const ws6 = X.utils.aoa_to_sheet([[JSON.stringify({ tipo: "estudio-cisneros-monotributo", v: 1, exportado: new Date().toISOString(), estado: st })]]);
+    // Excel admite hasta 32.767 caracteres por celda: el estado (con los comprobantes) va partido en la columna A
+    const json = JSON.stringify({ tipo: "estudio-cisneros-monotributo", v: 1, exportado: new Date().toISOString(), estado: st }), trozos = [];
+    for (let i = 0; i < json.length; i += 30000) trozos.push([json.slice(i, i + 30000)]);
+    const ws6 = X.utils.aoa_to_sheet(trozos);
     const wb = X.utils.book_new();
     [[ws1, "Resumen"], [ws2, "Facturación"], [ws3, "Margen por categoría"], [ws4, "Cuota"], [ws5, "Escala vigente"], [ws6, "_datos"]].forEach(([w, n]) => X.utils.book_append_sheet(wb, w, n));
     wb.Workbook = { Sheets: wb.SheetNames.map(n => ({ name: n, Hidden: n === "_datos" ? 1 : 0 })) };
     X.writeFile(wb, archivo(st, "xlsx"));
   }
 
-  root.MonoIO = { leerComprobantes, leerReporte, pdf, excel, importe, fecha, clase };
+  root.MonoIO = { claveComp, resumenComp, leerComprobantes, leerReporte, pdf, excel, importe, fecha, clase };
 })(typeof window !== "undefined" ? window : globalThis);
