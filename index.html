@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/estudio.css">
+<link rel="stylesheet" href="assets/estudio.css?v=20261130">
 </head>
 <body>
 <div class="wrap">
@@ -28,15 +28,56 @@
   <div class="page-head">
     <div>
       <h1>Retenciones de Ganancias · RG 830</h1>
-      <p>Cargá el comprobante y el concepto: el cálculo se hace solo, con el detalle paso a paso. Los datos no se guardan en ningún lado; quedan solo en esta pantalla hasta que exportes.</p>
+      <p>Elegí el agente y el proveedor, cargá los comprobantes y el concepto: el cálculo se hace solo, con el detalle paso a paso. Agentes, proveedores e historial quedan guardados <b>en esta computadora</b>; con “Base de datos” se exportan e importan entre máquinas.</p>
     </div>
   </div>
 
   <div class="calc">
     <div class="col">
+      <!-- 1. Agente y proveedor -->
+      <section class="panel" aria-labelledby="h0c">
+        <h2 id="h0c"><span class="n">1</span>Agente y proveedor</h2>
+        <div class="fields">
+          <div class="field full">
+            <label for="agSel">Agente de retención (quien paga)</label>
+            <select id="agSel"></select>
+          </div>
+        </div>
+        <details class="more" id="agDet">
+          <summary>Datos del agente</summary>
+          <div class="fields">
+            <div class="field"><label for="agNombre">Apellido y nombre o razón social</label><input type="text" id="agNombre" autocomplete="off"></div>
+            <div class="field"><label for="agCuit">CUIT</label><input type="text" id="agCuit" inputmode="numeric" placeholder="30-00000000-0" autocomplete="off"></div>
+            <div class="field"><label for="agDom">Domicilio</label><input type="text" id="agDom" placeholder="Calle y número" autocomplete="off"></div>
+            <div class="field"><label for="agLoc">Localidad</label><input type="text" id="agLoc" autocomplete="off"></div>
+            <div class="field"><label for="agProv">Provincia</label><input type="text" id="agProv" list="dlProvincias" autocomplete="off"></div>
+            <div class="field"><label for="agCp">Código postal</label><input type="text" id="agCp" inputmode="numeric" autocomplete="off"></div>
+            <div class="field full btns"><button type="button" class="sec" id="btnGuardarAg">Guardar agente</button></div>
+          </div>
+        </details>
+        <div class="fields" style="margin-top:6px">
+          <div class="field full">
+            <label for="beBuscar">Proveedor (sujeto retenido)</label>
+            <input type="search" id="beBuscar" list="dlProv" placeholder="Buscá por nombre o CUIT" autocomplete="off">
+            <small id="beInfo"></small>
+          </div>
+          <div class="field"><label for="beNombre">Apellido y nombre o razón social</label><input type="text" id="beNombre" autocomplete="off"></div>
+          <div class="field"><label for="beCuit">CUIT</label>
+            <div style="display:flex;gap:6px"><input type="text" id="beCuit" inputmode="numeric" placeholder="20-00000000-0" autocomplete="off" style="flex:1"><button type="button" class="sec" id="btnArca" title="Copia el CUIT y abre la constancia de inscripción de ARCA">ARCA</button></div>
+          </div>
+          <div class="field"><label for="beDom">Domicilio</label><input type="text" id="beDom" placeholder="Calle y número" autocomplete="off"></div>
+          <div class="field"><label for="beLoc">Localidad</label><input type="text" id="beLoc" autocomplete="off"></div>
+          <div class="field"><label for="beProv">Provincia</label><input type="text" id="beProv" list="dlProvincias" autocomplete="off"></div>
+          <div class="field"><label for="beCp">Código postal</label><input type="text" id="beCp" inputmode="numeric" autocomplete="off"></div>
+          <div class="field full btns"><button type="button" class="sec" id="btnGuardarBe">Guardar proveedor</button><button type="button" class="sec" id="btnNuevoBe">Proveedor nuevo</button></div>
+        </div>
+        <datalist id="dlProv"></datalist>
+        <datalist id="dlProvincias"><option>Córdoba</option><option>Santa Fe</option><option>Buenos Aires</option><option>Ciudad Autónoma de Buenos Aires</option><option>Entre Ríos</option><option>La Pampa</option><option>San Luis</option><option>Santiago del Estero</option><option>Mendoza</option><option>Tucumán</option></datalist>
+      </section>
+
       <!-- 1. Concepto -->
       <section class="panel" aria-labelledby="h1c">
-        <h2 id="h1c"><span class="n">1</span>Tipo de retención</h2>
+        <h2 id="h1c"><span class="n">2</span>Tipo de retención</h2>
         <div class="fields">
           <div class="field full">
             <label for="concepto">Concepto (Anexo VIII RG 830)</label>
@@ -74,44 +115,28 @@
         </div>
       </section>
 
-      <!-- 2. Comprobante -->
+      <!-- 3. Comprobantes -->
       <section class="panel" aria-labelledby="h2c">
-        <h2 id="h2c"><span class="n">2</span>Comprobante</h2>
-        <div class="fields">
-          <div class="field">
-            <label for="neto">Importe neto gravado / neto sin IVA</label>
-            <input type="text" id="neto" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off">
-            <small>Base de la retención.</small>
-          </div>
-          <div class="field">
-            <label for="total">Importe total factura</label>
-            <input type="text" id="total" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off">
-            <small id="ivaInfo">Para calcular el importe a pagar.</small>
-          </div>
-          <div class="field">
-            <label for="fecha">Fecha factura</label>
-            <input type="date" id="fecha">
-          </div>
+        <h2 id="h2c"><span class="n">3</span>Comprobantes del pago</h2>
+        <div class="tblwrap"><table class="comp" id="tComp">
+          <colgroup><col class="c-tipo"><col class="c-nro"><col class="c-fecha"><col class="c-imp"><col class="c-imp"><col class="c-x"></colgroup>
+          <thead><tr><th>Tipo</th><th>Número</th><th>Fecha</th><th class="r">Neto sin IVA</th><th class="r">Total</th><th></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><td colspan="3">Total del pago</td><td class="r num" id="sumNeto">—</td><td class="r num" id="sumTotal">—</td><td></td></tr></tfoot>
+        </table></div>
+        <div class="btns" style="margin-top:8px"><button type="button" class="sec" id="btnAddComp">+ Agregar comprobante</button></div>
+        <small id="compInfo" class="muted"></small>
+        <div class="fields" style="margin-top:10px">
           <div class="field">
             <label for="fechaPago">Fecha de pago</label>
             <input type="date" id="fechaPago">
             <small>La retención se practica al momento del pago.</small>
           </div>
-          <div class="field">
-            <label for="tipoComp">Tipo de comprobante</label>
-            <select id="tipoComp">
-              <option>Factura A</option><option>Factura B</option><option>Factura C</option><option>Factura M</option>
-              <option>Factura de crédito electrónica</option><option>Recibo</option><option>Liquidación</option><option>Otro</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="nroComp">Número de factura</label>
-            <input type="text" id="nroComp" placeholder="00001-00001234" autocomplete="off">
-          </div>
         </div>
         <details class="more" id="boxAcum">
-          <summary>Otros pagos del mes al mismo beneficiario por el mismo concepto</summary>
+          <summary>Otros pagos del mes al mismo proveedor por el mismo concepto</summary>
           <div class="fields">
+            <div class="field full" id="acumHist"></div>
             <div class="field">
               <label for="pagosAnt">Pagos anteriores del mes (netos de IVA)</label>
               <input type="text" id="pagosAnt" class="amount" inputmode="decimal" placeholder="0,00" autocomplete="off">
@@ -125,25 +150,14 @@
         </details>
       </section>
 
-      <!-- 3. Datos para la constancia -->
+      <!-- 4. Observaciones -->
       <section class="panel" aria-labelledby="h3c">
-        <h2 id="h3c"><span class="n">3</span>Datos para la constancia <span class="muted" style="font-weight:500;font-size:13px">(opcional)</span></h2>
+        <h2 id="h3c"><span class="n">4</span>Observaciones <span class="muted" style="font-weight:500;font-size:13px">(opcional)</span></h2>
         <div class="fields">
           <div class="field">
-            <label for="agNombre">Agente de retención (quien paga)</label>
-            <input type="text" id="agNombre" placeholder="Razón social" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="agCuit">CUIT del agente</label>
-            <input type="text" id="agCuit" inputmode="numeric" placeholder="30-00000000-0" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="beNombre">Beneficiario (proveedor)</label>
-            <input type="text" id="beNombre" placeholder="Apellido y nombre o razón social" autocomplete="off">
-          </div>
-          <div class="field">
-            <label for="beCuit">CUIT del beneficiario</label>
-            <input type="text" id="beCuit" inputmode="numeric" placeholder="20-00000000-0" autocomplete="off">
+            <label for="cert">N° de certificado SICORE</label>
+            <input type="text" id="cert" placeholder="0000-2026-000123" autocomplete="off">
+            <small id="certInfo"></small>
           </div>
           <div class="field full">
             <label for="obs">Observaciones</label>
@@ -168,6 +182,7 @@
         <div class="btns noprint">
           <button type="button" id="btnPdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>Descargar PDF</button>
           <button type="button" id="btnXls" class="sec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Descargar Excel</button>
+          <button type="button" id="btnRegistrar" class="sec">Registrar en el historial</button>
           <button type="button" id="btnLimpiar" class="sec">Limpiar</button>
         </div>
       </section>
@@ -175,6 +190,32 @@
   </div>
 
   <a href="#resultado" class="mbar noprint" id="mbar"><span>Retención</span><b class="num" id="mRet">$ 0,00</b><span>Ver detalle ↓</span></a>
+
+  <section class="panel noprint" id="pHist" aria-labelledby="hHist" style="margin-top:22px">
+    <h2 id="hHist">Historial de retenciones <span class="muted" style="font-weight:500;font-size:13px">(de esta computadora)</span></h2>
+    <div class="fields">
+      <div class="field"><label for="hAg">Agente</label><select id="hAg"></select></div>
+      <div class="field"><label for="hMes">Mes de pago</label><input type="month" id="hMes"></div>
+      <div class="field"><label for="hTxt">Proveedor o comprobante</label><input type="search" id="hTxt" placeholder="Buscar…" autocomplete="off"></div>
+    </div>
+    <div class="tblwrap"><table class="comp hist" id="tHist"><thead><tr><th>Pago</th><th>Agente</th><th>Proveedor</th><th>Cód.</th><th>Comprobante</th><th class="r">Neto</th><th class="r">Retención</th><th>Certificado</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div class="btns" style="margin-top:8px"><button type="button" class="sec" id="btnHistXls">Excel del historial (con el filtro)</button></div>
+  </section>
+
+  <section class="panel noprint" id="pBase" aria-labelledby="hBase" style="margin-top:18px">
+    <h2 id="hBase">Base de datos</h2>
+    <p class="muted" id="baseInfo" style="margin:0"></p>
+    <div class="btns">
+      <button type="button" class="sec" id="btnExpBase">Exportar base</button>
+      <label class="btn sec" style="cursor:pointer">Importar y sumar<input type="file" id="fileBase" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="hint">Importar <b>suma</b>: agrega los agentes y proveedores que no estén (el control es el CUIT), completa los datos que falten y agrega las retenciones del historial que no estén. No borra nada de esta computadora.</div>
+    <details class="more" id="dRevisar"><summary>Proveedores con datos para revisar</summary><div class="tblwrap"><table class="comp" id="tRevisar"><thead><tr><th>Proveedor</th><th>CUIT</th><th>Qué revisar</th><th></th></tr></thead><tbody></tbody></table></div></details>
+    <details class="more" id="dProvs"><summary>Todos los proveedores</summary>
+      <div class="field" style="max-width:340px;margin-bottom:8px"><input type="search" id="pTxt" placeholder="Buscar proveedor…" autocomplete="off"></div>
+      <div class="tblwrap"><table class="comp" id="tProvs"><thead><tr><th>Proveedor</th><th>CUIT</th><th>Domicilio</th><th>Localidad</th><th>CP</th><th></th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </section>
 
   <p class="note">Montos del Anexo VIII de la RG (AFIP) 830: régimen general vigente para pagos desde el 01/08/2019 (RG 4525) y escala del código 119 desde el 01/10/2023 (RG 5423); verificados el <span id="verif"></span>. El cálculo es una herramienta de trabajo: la retención se declara e ingresa por el sistema de ARCA que use el agente, que también emite el certificado oficial.</p>
 
@@ -184,21 +225,25 @@
   </footer>
 </div>
 
-<script src="assets/rg830.js"></script>
-<script src="assets/exportar.js"></script>
+<script src="assets/rg830.js?v=20261130"></script>
+<script src="assets/rg830-base.js?v=20261130"></script>
+<script src="assets/exportar.js?v=20261130"></script>
 <script>
 (function () {
   "use strict";
   const $ = id => document.getElementById(id);
-  const fmt = n => n == null || isNaN(n) ? "—" : "$ " + Number(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fmtN = n => Number(n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = n => n == null || isNaN(n) ? "—" : "$ " + (Number(n) || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtN = n => (Number(n) || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const dig = s => String(s == null ? "" : s).replace(/\D/g, "");
+  const dmy = s => s ? String(s).split("-").reverse().join("/") : "";
 
   // "1.234.567,89" · "1234567,89" · "1234567.89" → número
   function parse(s) {
     s = String(s || "").replace(/[$\s]/g, "");
     if (!s) return 0;
     if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
-    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
     const n = parseFloat(s);
     return isFinite(n) ? n : NaN;
   }
@@ -212,43 +257,191 @@
   RG830.conceptos.forEach(c => og2.appendChild(new Option("Cód. " + c.cod + " · inc. " + c.inc + " · " + c.nombre, "all:" + c.id)));
   sel.append(og1, og2);
   $("verif").textContent = RG830.verificado;
+  const setConcepto = id => { if (!RG830.porId(id)) return; sel.value = RG830.masUsados.includes(id) ? id : "all:" + id; };
 
   const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $("fechaPago").value = hoy;
 
   const radio = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value;
+  const setRadio = (n, v) => { const r = document.querySelector(`input[name="${n}"][value="${v}"]`); if (r) r.checked = true; };
   const conceptoId = () => sel.value.replace(/^all:/, "");
   const pctTxt = p => typeof p === "number" ? String(p).replace(".", ",") + " %" : p === "e" ? "25 % / 28 %" : p === "escala119" ? "escala cód. 119" : "escala general";
 
   function cuitOk(s) {
-    const d = String(s).replace(/\D/g, "");
+    const d = dig(s);
     if (d.length !== 11) return false;
     const m = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
     let sum = 0; for (let i = 0; i < 10; i++) sum += +d[i] * m[i];
     let v = 11 - (sum % 11); if (v === 11) v = 0; if (v === 10) v = 9;
     return v === +d[10];
   }
-  const cuitFmt = s => { const d = String(s).replace(/\D/g, ""); return d.length === 11 ? d.slice(0, 2) + "-" + d.slice(2, 10) + "-" + d.slice(10) : s; };
-  const nroFmt = s => { const m = String(s).trim().match(/^(\d{1,5})\D+(\d{1,8})$/); return m ? m[1].padStart(5, "0") + "-" + m[2].padStart(8, "0") : s; };
+  const cuitFmt = s => { const d = dig(s); return d.length === 11 ? d.slice(0, 2) + "-" + d.slice(2, 10) + "-" + d.slice(10) : s; };
+  const nroFmt = s => { const m = String(s).trim().match(/^(\d{1,5})\D+(\d{1,8})$/); return m ? m[1].padStart(5, "0") + "-" + m[2].padStart(8, "0") : String(s).trim(); };
+  function toast(t, ms) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; d.setAttribute("role", "status"); document.body.appendChild(d); setTimeout(() => d.remove(), ms || 3800); }
+
+  /* ================= Agentes ================= */
+  const AG_CAMPOS = { nombre: "agNombre", cuit: "agCuit", domicilio: "agDom", localidad: "agLoc", provincia: "agProv", cp: "agCp" };
+  const BE_CAMPOS = { nombre: "beNombre", cuit: "beCuit", domicilio: "beDom", localidad: "beLoc", provincia: "beProv", cp: "beCp" };
+  function pintarAgentes(elegir) {
+    const lista = BaseRet.agentes();
+    const s = $("agSel"), prev = elegir != null ? elegir : s.value || localStorage.getItem("rg830.ultAgente") || "";
+    s.innerHTML = lista.map(a => `<option value="${a.cuit}">${esc(a.nombre)} · ${cuitFmt(a.cuit)}</option>`).join("") + `<option value="">— Otro agente (cargar sus datos) —</option>`;
+    s.value = lista.some(a => a.cuit === dig(prev)) ? dig(prev) : (lista[0] ? lista[0].cuit : "");
+    llenarAgente();
+    const h = $("hAg"), hp = h.value;
+    h.innerHTML = `<option value="">Todos</option>` + lista.map(a => `<option value="${a.cuit}">${esc(a.nombre)}</option>`).join("");
+    h.value = hp;
+  }
+  function llenarAgente() {
+    const a = BaseRet.agente($("agSel").value);
+    Object.entries(AG_CAMPOS).forEach(([k, id]) => { $(id).value = a ? (k === "cuit" ? cuitFmt(a[k]) : a[k] || "") : ""; });
+    if (!a) $("agDet").open = true;
+    if (a) try { localStorage.setItem("rg830.ultAgente", a.cuit); } catch (e) {}
+  }
+  $("agSel").addEventListener("change", () => { llenarAgente(); conceptoHabitual(); render(); });
+  $("btnGuardarAg").addEventListener("click", () => {
+    const a = {}; Object.entries(AG_CAMPOS).forEach(([k, id]) => { a[k] = $(id).value.trim(); });
+    if (!a.nombre) return toast("Falta el nombre del agente.");
+    if (!cuitOk(a.cuit)) return toast("El CUIT del agente no es válido.");
+    try { const g = BaseRet.guardarAgente(a); pintarAgentes(g.cuit); pintarBase(); toast("Agente guardado en esta computadora."); } catch (e) { toast(e.message); }
+  });
+
+  /* ================= Proveedores ================= */
+  const opcProv = p => p.nombre + " · " + cuitFmt(p.cuit);
+  function pintarListaProv() {
+    $("dlProv").innerHTML = BaseRet.proveedores().map(p => `<option value="${esc(opcProv(p))}"></option>`).join("");
+  }
+  function provDeBusqueda(v) {
+    const d = dig(v.split("·").pop());
+    if (d.length === 11 && BaseRet.proveedor(d)) return BaseRet.proveedor(d);
+    const d2 = dig(v); if (d2.length === 11) return BaseRet.proveedor(d2);
+    const t = v.trim().toLowerCase(); if (!t) return null;
+    const m = BaseRet.proveedores().filter(p => p.nombre.toLowerCase() === t);
+    return m.length === 1 ? m[0] : null;
+  }
+  let provActual = null;
+  function llenarProveedor(p) {
+    provActual = p;
+    Object.entries(BE_CAMPOS).forEach(([k, id]) => { $(id).value = p ? (k === "cuit" ? cuitFmt(p[k]) : p[k] || "") : ""; });
+    if (p) {
+      if (p.condicion) setRadio("condicion", p.condicion);
+      if (p.tipoSujeto) setRadio("tipoSujeto", p.tipoSujeto);
+      conceptoHabitual();
+    }
+    infoProveedor();
+  }
+  function infoProveedor() {
+    const p = provActual, i = $("beInfo");
+    if (!p) { i.textContent = $("beCuit").value.trim() ? "Proveedor nuevo: completá los datos y tocá “Guardar proveedor”." : ""; i.style.color = ""; return; }
+    const ult = BaseRet.historial().find(h => h.proveedor === p.cuit && h.agente === dig($("agCuit").value));
+    i.innerHTML = (p.revisar ? `<span style="color:var(--warn)">⚠ ${esc(p.revisar)}</span> ` : "") + (ult ? `Último pago registrado: ${dmy(ult.fechaPago)} · retención ${fmt(ult.retencion)}.` : "");
+  }
+  function conceptoHabitual() {
+    const p = provActual; if (!p || !p.conceptos) return;
+    const ag = dig($("agCuit").value);
+    const cod = p.conceptos[ag] || Object.values(p.conceptos)[0];
+    if (cod) setConcepto(cod);
+  }
+  $("beBuscar").addEventListener("change", () => { const p = provDeBusqueda($("beBuscar").value); if (p) { llenarProveedor(p); $("beBuscar").value = ""; render(); } });
+  $("beBuscar").addEventListener("input", () => { const v = $("beBuscar").value; if (/·\s*\d{2}-\d{8}-\d$/.test(v)) { const p = provDeBusqueda(v); if (p) { llenarProveedor(p); $("beBuscar").value = ""; render(); } } });
+  $("beCuit").addEventListener("blur", () => {
+    $("beCuit").value = cuitFmt($("beCuit").value);
+    const p = BaseRet.proveedor($("beCuit").value);
+    if (p && (!provActual || provActual.cuit !== p.cuit)) { llenarProveedor(p); toast("Ese CUIT ya está guardado: se cargaron sus datos."); }
+    else if (!p) { provActual = null; infoProveedor(); }
+    render();
+  });
+  $("btnNuevoBe").addEventListener("click", () => { llenarProveedor(null); $("beNombre").focus(); render(); });
+  $("btnGuardarBe").addEventListener("click", () => {
+    const p = {}; Object.entries(BE_CAMPOS).forEach(([k, id]) => { p[k] = $(id).value.trim(); });
+    if (!p.nombre) return toast("Falta el nombre del proveedor.");
+    if (!cuitOk(p.cuit)) return toast("El CUIT del proveedor no es válido.");
+    p.condicion = radio("condicion"); p.tipoSujeto = radio("tipoSujeto");
+    const faltan = [!p.domicilio && "domicilio", !p.localidad && "localidad", !p.provincia && "provincia", !p.cp && "código postal"].filter(Boolean);
+    p.revisar = faltan.length ? "Falta " + faltan.join(", ") + "." : "";
+    try { const g = BaseRet.guardarProveedor(p, $("agCuit").value, conceptoId()); pintarListaProv(); llenarProveedor(g); pintarBase(); toast("Proveedor guardado en esta computadora."); } catch (e) { toast(e.message); }
+  });
+  $("btnArca").addEventListener("click", async () => {
+    const c = dig($("beCuit").value);
+    if (c.length === 11) { try { await navigator.clipboard.writeText(c); toast("CUIT " + c + " copiado: pegalo en la consulta de ARCA."); } catch (e) {} }
+    window.open("https://seti.afip.gob.ar/padron-puc-constancia-internet/ConsultaConstanciaAction.do", "_blank", "noopener");
+  });
+
+  /* ================= Comprobantes ================= */
+  const TIPOS = ["Factura A", "Factura B", "Factura C", "Factura M", "Factura de crédito electrónica", "Nota de débito", "Nota de crédito", "Recibo", "Liquidación", "Otro"];
+  let comps = [];
+  const nuevoComp = () => ({ tipo: "Factura A", nro: "", fecha: "", neto: "", total: "" });
+  const esNC = c => /crédito$/i.test(c.tipo) && !/factura/i.test(c.tipo);
+  const signo = c => esNC(c) ? -1 : 1;
+  function pintarComps() {
+    $("tComp").tBodies[0].innerHTML = comps.map((c, i) => `<tr data-i="${i}">
+      <td><select data-k="tipo">${TIPOS.map(t => `<option${t === c.tipo ? " selected" : ""}>${t}</option>`).join("")}</select></td>
+      <td><input type="text" data-k="nro" value="${esc(c.nro)}" placeholder="00001-00001234" autocomplete="off"></td>
+      <td><input type="date" data-k="fecha" value="${esc(c.fecha)}"></td>
+      <td><input type="text" class="amount" data-k="neto" inputmode="decimal" placeholder="0,00" value="${c.neto === "" ? "" : fmtN(c.neto)}" autocomplete="off"></td>
+      <td><input type="text" class="amount" data-k="total" inputmode="decimal" placeholder="0,00" value="${c.total === "" ? "" : fmtN(c.total)}" autocomplete="off"></td>
+      <td>${comps.length > 1 ? `<button type="button" class="del" title="Quitar comprobante" aria-label="Quitar comprobante">×</button>` : ""}</td></tr>`).join("");
+  }
+  function principal() {
+    let best = -1, bi = -1;
+    comps.forEach((c, i) => { if (esNC(c)) return; const v = Math.abs(+c.total || +c.neto || 0); if (v > best) { best = v; bi = i; } });
+    return bi >= 0 ? comps[bi] : comps[0];
+  }
+  const tb = $("tComp").tBodies[0];
+  tb.addEventListener("input", e => {
+    const el = e.target, k = el.dataset.k; if (!k) return;
+    const c = comps[+el.closest("tr").dataset.i];
+    c[k] = (k === "neto" || k === "total") ? (el.value.trim() === "" ? "" : parse(el.value)) : el.value;
+    render();
+  });
+  tb.addEventListener("change", e => { if (e.target.tagName === "SELECT") { comps[+e.target.closest("tr").dataset.i].tipo = e.target.value; render(); } });
+  tb.addEventListener("focusout", e => {
+    const el = e.target, k = el.dataset.k; if (!k) return;
+    if ((k === "neto" || k === "total") && el.value.trim() && !isNaN(parse(el.value))) el.value = fmtN(parse(el.value));
+    if (k === "nro") { el.value = nroFmt(el.value); comps[+el.closest("tr").dataset.i].nro = el.value; render(); }
+  });
+  tb.addEventListener("click", e => { if (e.target.closest(".del")) { comps.splice(+e.target.closest("tr").dataset.i, 1); pintarComps(); render(); } });
+  $("btnAddComp").addEventListener("click", () => { comps.push(nuevoComp()); pintarComps(); render(); const f = tb.rows[tb.rows.length - 1].querySelector("input"); if (f) f.focus(); });
+
+  /* ================= Acumulado del mes desde el historial ================= */
+  let acumManual = false;
+  ["pagosAnt", "retAnt"].forEach(id => $(id).addEventListener("input", () => { acumManual = true; }));
+  function acumulado() {
+    // no cuenta como "pago anterior" un registro del mismo comprobante que se está calculando ahora
+    const nros = comps.map(c => String(c.nro || "").replace(/\D/g, "").replace(/^0+/, "")).filter(Boolean);
+    const mismo = h => [h.comprobante].concat((h.comprobantes || []).map(x => x.nro)).some(n => nros.includes(String(n || "").replace(/\D/g, "").replace(/^0+/, "")));
+    const a = BaseRet.acumulado($("agCuit").value, $("beCuit").value, conceptoId(), $("fechaPago").value, mismo);
+    const box = $("acumHist");
+    if (!a.n) { box.innerHTML = dig($("beCuit").value).length === 11 ? `<div class="acum-ok">No hay pagos registrados este mes a este proveedor por este concepto en esta computadora.</div>` : ""; if (!acumManual) { $("pagosAnt").value = ""; $("retAnt").value = ""; } return a; }
+    box.innerHTML = `<div class="acum-ok${a.sinNeto ? " acum-warn" : ""}">Historial: ${a.n} pago${a.n > 1 ? "s" : ""} este mes (${a.items.map(h => dmy(h.fechaPago) + " · " + esc(h.comprobante || "")).join("; ")}) por ${fmt(a.neto)} neto, con ${fmt(a.ret)} retenido.${a.sinNeto ? " <b>Hay " + a.sinNeto + " pago sin neto cargado (viene de un certificado): completá el neto a mano.</b>" : ""} ${acumManual ? `<button type="button" class="sec" id="btnUsarHist" style="padding:3px 8px;font-size:12.5px">Usar historial</button>` : ""}</div>`;
+    if (!acumManual) { $("pagosAnt").value = a.neto ? fmtN(a.neto) : ""; $("retAnt").value = a.ret ? fmtN(a.ret) : ""; $("boxAcum").open = true; }
+    return a;
+  }
+  document.addEventListener("click", e => { if (e.target.id === "btnUsarHist") { acumManual = false; render(); } });
 
   let ultimo = null;
 
   function leer() {
+    const pp = principal() || nuevoComp();
+    const base = comps.reduce((s, c) => s + signo(c) * (+c.neto || 0), 0);
+    const total = comps.reduce((s, c) => s + signo(c) * (+c.total || 0), 0);
     return {
       concepto: conceptoId(), condicion: radio("condicion"), tipoSujeto: radio("tipoSujeto"),
       tire: $("tire").checked, deduceMns: radio("mns") !== "no",
-      base: parse($("neto").value), total: parse($("total").value),
+      base: Math.round(base * 100) / 100, total: Math.round(total * 100) / 100,
       pagosAnt: parse($("pagosAnt").value), retAnt: parse($("retAnt").value),
-      fecha: $("fecha").value, fechaPago: $("fechaPago").value, tipoComp: $("tipoComp").value, nroComp: $("nroComp").value.trim(),
-      agNombre: $("agNombre").value.trim(), agCuit: $("agCuit").value.trim(), beNombre: $("beNombre").value.trim(), beCuit: $("beCuit").value.trim(),
-      obs: $("obs").value.trim()
+      fecha: pp.fecha, fechaPago: $("fechaPago").value, tipoComp: pp.tipo, nroComp: pp.nro,
+      comprobantes: comps.filter(c => c.nro || c.neto || c.total).map(c => ({ tipo: c.tipo, nro: c.nro, fecha: c.fecha, neto: +c.neto || 0, total: +c.total || 0 })),
+      agNombre: $("agNombre").value.trim(), agCuit: $("agCuit").value.trim(), agDom: $("agDom").value.trim(), agLoc: $("agLoc").value.trim(), agProv: $("agProv").value.trim(), agCp: $("agCp").value.trim(),
+      beNombre: $("beNombre").value.trim(), beCuit: $("beCuit").value.trim(), beDom: $("beDom").value.trim(), beLoc: $("beLoc").value.trim(), beProv: $("beProv").value.trim(), beCp: $("beCp").value.trim(),
+      cert: $("cert").value.trim(), obs: $("obs").value.trim()
     };
   }
 
   function render() {
+    const acu = acumulado();
     const e = leer();
     const c = RG830.porId(e.concepto);
-    // Mostrar u ocultar opciones según concepto y condición
     $("boxSujeto").hidden = !(e.condicion === "noinsc" && c.noIns === "e") && !(c.rural && e.condicion === "insc" && !e.tire && c.noIns === "e");
     $("boxTire").hidden = !(c.rural && e.condicion === "insc");
     const mnsPosible = c.mns > 0 && ((e.condicion === "insc" && !(c.rural && !e.tire)) || (e.condicion === "noinsc" && c.mnsAmbos));
@@ -257,55 +450,66 @@
     $("mnsInfo").textContent = !c.mns ? "Este concepto no tiene monto no sujeto." :
       e.condicion === "noinsc" && !c.mnsAmbos ? "A no inscriptos no se les deduce monto no sujeto." :
       e.condicion === "insc" && c.rural && !e.tire ? "Sin registro TIRE no se deduce monto no sujeto." :
-      "El monto no sujeto es mensual: se deduce una sola vez por mes, beneficiario y concepto.";
+      "El monto no sujeto es mensual: se deduce una sola vez por mes, proveedor y concepto.";
     $("conceptoInfo").textContent = "Inciso " + c.inc + " del Anexo II · Inscriptos: " + pctTxt(c.ins) + " · No inscriptos: " + pctTxt(c.noIns) + (c.mns ? " · Monto no sujeto: " + fmt(c.mns) : "");
     $("boxAcum").hidden = e.condicion === "mono" || e.condicion === "exento";
 
-    ["neto", "total", "pagosAnt", "retAnt"].forEach(id => $(id).classList.toggle("bad", isNaN(parse($(id).value))));
+    // Comprobantes
+    const pp = principal();
+    Array.from(tb.rows).forEach((tr, i) => {
+      tr.classList.toggle("ppal", comps.length > 1 && comps[i] === pp);
+      ["neto", "total"].forEach(k => { const el = tr.querySelector(`[data-k="${k}"]`); el.classList.toggle("bad", el.value.trim() !== "" && isNaN(parse(el.value))); });
+    });
+    $("sumNeto").textContent = e.base ? fmt(e.base) : "—"; $("sumTotal").textContent = e.total ? fmt(e.total) : "—";
+    const iva = e.total && e.base ? e.total - e.base : null;
+    $("compInfo").textContent = (comps.length > 1 && pp && pp.nro ? "Comprobante que origina la retención (el de mayor importe): " + pp.tipo + " " + pp.nro + ". " : "") +
+      (iva != null && !isNaN(iva) ? (iva < 0 ? "Ojo: el total es menor que el neto." : "IVA y otros conceptos: " + fmt(iva) + ".") : "");
+    $("pagosAnt").classList.toggle("bad", isNaN(parse($("pagosAnt").value))); $("retAnt").classList.toggle("bad", isNaN(parse($("retAnt").value)));
     ["agCuit", "beCuit"].forEach(id => $(id).classList.toggle("bad", $(id).value.trim() !== "" && !cuitOk($(id).value)));
 
     const r = RG830.calcular(e);
-    const iva = e.total && e.base ? e.total - e.base : null;
-    $("ivaInfo").textContent = iva != null && !isNaN(iva) ? (iva < 0 ? "Ojo: el total es menor que el neto." : "IVA y otros conceptos: " + fmt(iva)) : "Para calcular el importe a pagar.";
-
     $("vRet").textContent = $("mRet").textContent = fmt(r.ret);
     $("bigBox").classList.toggle("zero", !r.ret);
     const pagar = e.total > 0 ? e.total - r.ret : (e.base > 0 ? e.base - r.ret : null);
     $("vPagar").textContent = pagar != null ? fmt(pagar) : "—";
     $("vAlic").textContent = r.aplica ? (r.alicuota || "—") : "No corresponde";
 
-    const tags = [];
-    tags.push("Cód. " + c.cod);
+    const tags = ["Cód. " + c.cod];
     if (r.tratamiento) tags.push(r.tratamiento);
     if (r.aplica) tags.push("Retención mínima " + fmt(r.minimo).replace(",00", ""));
     $("tags").innerHTML = tags.map(t => `<span class="tag">${t}</span>`).join("");
 
     const rows = r.pasos.map(p => `<tr class="${p.tipo === "sub" ? "sub" : ""}"><td>${p.k}</td><td>${p.v < 0 ? "− " + fmt(-p.v) : fmt(p.v)}</td></tr>`);
     if (r.aplica && r.pasos.length) rows.push(`<tr class="tot"><td>Retención a practicar</td><td>${fmt(r.ret)}</td></tr>`);
-    if (r.aplica && e.total > 0) rows.push(`<tr><td>Total factura</td><td>${fmt(e.total)}</td></tr><tr class="sub"><td>Importe a pagar al beneficiario</td><td>${fmt(e.total - r.ret)}</td></tr>`);
+    if (r.aplica && e.total > 0) rows.push(`<tr><td>Total ${e.comprobantes.length > 1 ? "de los comprobantes" : "factura"}</td><td>${fmt(e.total)}</td></tr><tr class="sub"><td>Importe a pagar al proveedor</td><td>${fmt(e.total - r.ret)}</td></tr>`);
     $("det").tBodies[0].innerHTML = rows.join("");
-    $("avisos").innerHTML = r.avisos.map(a => `<li class="${/^Elegí|^Cargá/.test(a) ? "info" : ""}">${a}</li>`).join("");
+    const av = r.avisos.slice();
+    if (acu.sinNeto) av.push("Hay pagos del mes registrados sin neto: revisá los pagos anteriores antes de retener.");
+    $("avisos").innerHTML = av.map(a => `<li class="${/^Elegí|^Cargá/.test(a) ? "info" : ""}">${a}</li>`).join("");
 
     const listo = r.pasos.length > 0 || !r.aplica && (e.condicion === "mono" || e.condicion === "exento");
     $("btnPdf").disabled = $("btnXls").disabled = !listo;
+    $("btnRegistrar").disabled = !(listo && r.aplica && cuitOk(e.agCuit) && cuitOk(e.beCuit) && e.fechaPago);
+    $("btnRegistrar").title = $("btnRegistrar").disabled ? "Para registrar hacen falta el CUIT del agente y del proveedor, la fecha de pago y el cálculo." : "";
     ultimo = { e, r, c, pagar };
   }
 
-  document.querySelectorAll("input, select, textarea").forEach(el => el.addEventListener("input", render));
-  document.querySelectorAll("input[type=radio], input[type=checkbox], select").forEach(el => el.addEventListener("change", render));
-  // Formatear al salir del campo
-  ["neto", "total", "pagosAnt", "retAnt"].forEach(id => $(id).addEventListener("blur", () => { const n = parse($(id).value); if ($(id).value.trim() && !isNaN(n)) $(id).value = fmtN(n); render(); }));
-  ["agCuit", "beCuit"].forEach(id => $(id).addEventListener("blur", () => { $(id).value = cuitFmt($(id).value); render(); }));
-  $("nroComp").addEventListener("blur", () => { $("nroComp").value = nroFmt($("nroComp").value); render(); });
+  document.querySelectorAll("#concepto, input[name=condicion], input[name=tipoSujeto], input[name=mns], #tire, #fechaPago, #pagosAnt, #retAnt, #agNombre, #agCuit, #beNombre, #beCuit, #cert, #obs").forEach(el => { el.addEventListener("input", render); el.addEventListener("change", render); });
+  ["pagosAnt", "retAnt"].forEach(id => $(id).addEventListener("blur", () => { const n = parse($(id).value); if ($(id).value.trim() && !isNaN(n)) $(id).value = fmtN(n); render(); }));
+  $("agCuit").addEventListener("blur", () => { $("agCuit").value = cuitFmt($("agCuit").value); render(); });
+  $("fechaPago").addEventListener("change", () => { acumManual = false; render(); });
+  sel.addEventListener("change", () => { acumManual = false; render(); });
 
-  $("btnLimpiar").addEventListener("click", () => {
-    ["neto", "total", "pagosAnt", "retAnt", "fecha", "nroComp", "beNombre", "beCuit", "obs"].forEach(id => $(id).value = "");
+  function limpiar(todo) {
+    comps = [nuevoComp()]; pintarComps();
+    ["pagosAnt", "retAnt", "cert", "obs"].forEach(id => $(id).value = "");
+    acumManual = false;
+    if (todo) llenarProveedor(null);
     $("fechaPago").value = hoy;
     render();
-    $("neto").focus();
-  });
+  }
+  $("btnLimpiar").addEventListener("click", () => { limpiar(true); $("beBuscar").focus(); });
 
-  function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
   $("btnPdf").addEventListener("click", async () => {
     try { $("btnPdf").disabled = true; await Exportar.pdf(ultimo); } catch (err) { toast(err.message || "No se pudo generar el PDF"); } finally { render(); }
   });
@@ -313,8 +517,101 @@
     try { $("btnXls").disabled = true; await Exportar.excel(ultimo); } catch (err) { toast(err.message || "No se pudo generar el Excel"); } finally { render(); }
   });
 
-  render();
+  /* ================= Registrar en el historial ================= */
+  $("btnRegistrar").addEventListener("click", () => {
+    const { e, r } = ultimo;
+    if (!e.beNombre) return toast("Falta el nombre del proveedor.");
+    try {
+      if (!BaseRet.agente(e.agCuit)) BaseRet.guardarAgente({ nombre: e.agNombre, cuit: e.agCuit, domicilio: e.agDom, localidad: e.agLoc, provincia: e.agProv, cp: e.agCp });
+      const prov = { nombre: e.beNombre, cuit: e.beCuit, domicilio: e.beDom, localidad: e.beLoc, provincia: e.beProv, cp: e.beCp, condicion: e.condicion, tipoSujeto: e.tipoSujeto };
+      const prev = BaseRet.proveedor(e.beCuit);
+      const faltan = [!prov.domicilio && "domicilio", !prov.localidad && "localidad", !prov.provincia && "provincia", !prov.cp && "código postal"].filter(Boolean);
+      prov.revisar = faltan.length ? "Falta " + faltan.join(", ") + "." : (prev && prev.revisar && !/^Falta/.test(prev.revisar) ? prev.revisar : "");
+      BaseRet.guardarProveedor(prov, e.agCuit, e.concepto);
+      const pp = principal();
+      const res = BaseRet.registrar({
+        agente: e.agCuit, proveedor: e.beCuit, concepto: e.concepto, condicion: e.condicion, fechaPago: e.fechaPago, fechaFactura: e.fecha,
+        tipoComp: pp.tipo, comprobante: pp.nro, comprobantes: e.comprobantes, neto: e.base, total: e.total, pagosAnt: e.pagosAnt || 0, retAnt: e.retAnt || 0,
+        mnsr: r.mnsAplicado || 0, retencion: r.ret, certificado: e.cert, obs: e.obs, origen: "Calculadora"
+      });
+      pintarAgentes($("agSel").value || dig(e.agCuit)); pintarListaProv(); pintarHist(); pintarBase();
+      toast(res.yaEstaba ? "Esa retención ya estaba en el historial: se actualizó." : "Retención registrada en el historial de esta computadora.");
+    } catch (err) { toast(err.message); }
+  });
+
+  /* ================= Historial ================= */
+  const nomAg = c => (BaseRet.agente(c) || {}).nombre || cuitFmt(c);
+  const nomPr = c => (BaseRet.proveedor(c) || {}).nombre || cuitFmt(c);
+  function filtrados() {
+    const ag = $("hAg").value, mes = $("hMes").value, t = $("hTxt").value.trim().toLowerCase();
+    return BaseRet.historial().filter(h => (!ag || h.agente === ag) && (!mes || String(h.fechaPago || "").startsWith(mes)) &&
+      (!t || nomPr(h.proveedor).toLowerCase().includes(t) || h.proveedor.includes(dig(t) || "@@") || String(h.comprobante || "").includes(t) || String(h.certificado || "").includes(t)));
+  }
+  function pintarHist() {
+    const f = filtrados(), lim = f.slice(0, 300);
+    $("tHist").tBodies[0].innerHTML = lim.length ? lim.map(h => `<tr data-id="${esc(h.id)}"><td>${dmy(h.fechaPago)}</td><td>${esc(nomAg(h.agente))}</td><td>${esc(nomPr(h.proveedor))}</td><td>${esc(h.concepto)}</td><td>${esc(h.comprobante || "")}${(h.comprobantes || []).length > 1 ? ` <span class="muted">(+${h.comprobantes.length - 1})</span>` : ""}</td>
+      <td class="r">${h.neto == null ? "—" : fmtN(h.neto)}</td><td class="r">${fmtN(h.retencion)}</td><td>${esc(h.certificado || "")}</td><td><button type="button" class="del" title="Borrar del historial" aria-label="Borrar del historial">×</button></td></tr>`).join("")
+      : `<tr><td colspan="9" class="muted" style="padding:10px 5px">${BaseRet.vacia() ? "Todavía no hay datos en esta computadora: importá la base inicial en “Base de datos”." : "No hay retenciones con ese filtro."}</td></tr>`;
+    const tn = f.reduce((s, h) => s + (+h.neto || 0), 0), tr = f.reduce((s, h) => s + (+h.retencion || 0), 0);
+    $("tHist").tFoot.innerHTML = f.length ? `<tr><td colspan="5">${f.length} retenciones${f.length > lim.length ? " (se muestran las " + lim.length + " más recientes)" : ""}</td><td class="r">${fmtN(tn)}</td><td class="r">${fmtN(tr)}</td><td colspan="2"></td></tr>` : "";
+  }
+  ["hAg", "hMes", "hTxt"].forEach(id => $(id).addEventListener("input", pintarHist));
+  $("tHist").addEventListener("click", e => {
+    const b = e.target.closest(".del"); if (!b) return;
+    const tr = b.closest("tr");
+    if (tr.dataset.confirm) { BaseRet.borrarRetencion(tr.dataset.id); pintarHist(); pintarBase(); render(); toast("Retención borrada del historial."); return; }
+    tr.dataset.confirm = "1"; b.textContent = "¿Borrar?"; b.style.color = "var(--bad)"; setTimeout(() => { if (tr.isConnected) { delete tr.dataset.confirm; b.textContent = "×"; b.style.color = ""; } }, 4000);
+  });
+  $("btnHistXls").addEventListener("click", async () => {
+    try { await Exportar.historial(filtrados().map(h => Object.assign({}, h, { agNombre: nomAg(h.agente), prNombre: nomPr(h.proveedor), prov: BaseRet.proveedor(h.proveedor) }))); } catch (err) { toast(err.message || "No se pudo generar el Excel"); }
+  });
+
+  /* ================= Base de datos ================= */
+  function pintarBase() {
+    const n = BaseRet.cuenta();
+    $("baseInfo").textContent = BaseRet.vacia() ? "Esta computadora todavía no tiene datos. Importá el archivo de la base inicial (o un respaldo de otra computadora)." :
+      `En esta computadora: ${n.agentes} agentes, ${n.proveedores} proveedores y ${n.historial} retenciones en el historial.`;
+    const rev = BaseRet.proveedores().filter(p => p.revisar);
+    $("dRevisar").querySelector("summary").textContent = "Proveedores con datos para revisar (" + rev.length + ")";
+    $("tRevisar").tBodies[0].innerHTML = rev.map(p => `<tr data-c="${p.cuit}"><td>${esc(p.nombre)}</td><td class="num">${cuitFmt(p.cuit)}</td><td>${esc(p.revisar)}</td><td><button type="button" class="sec" data-abrir style="padding:3px 8px;font-size:12.5px">Abrir</button></td></tr>`).join("");
+    pintarProvs();
+  }
+  function pintarProvs() {
+    const t = $("pTxt").value.trim().toLowerCase();
+    const l = BaseRet.proveedores().filter(p => !t || p.nombre.toLowerCase().includes(t) || p.cuit.includes(dig(t) || "@@") || (p.localidad || "").toLowerCase().includes(t));
+    $("dProvs").querySelector("summary").textContent = "Todos los proveedores (" + BaseRet.cuenta().proveedores + ")";
+    $("tProvs").tBodies[0].innerHTML = l.map(p => `<tr data-c="${p.cuit}"><td>${esc(p.nombre)}</td><td class="num">${cuitFmt(p.cuit)}</td><td>${esc(p.domicilio || "")}</td><td>${esc(p.localidad || "")}${p.provincia ? ", " + esc(p.provincia) : ""}</td><td>${esc(p.cp || "")}</td><td style="white-space:nowrap"><button type="button" class="sec" data-abrir style="padding:3px 8px;font-size:12.5px">Abrir</button> <button type="button" class="del" title="Borrar proveedor" aria-label="Borrar proveedor">×</button></td></tr>`).join("");
+  }
+  $("pTxt").addEventListener("input", pintarProvs);
+  $("pBase").addEventListener("click", e => {
+    const tr = e.target.closest("tr[data-c]"); if (!tr) return;
+    if (e.target.closest("[data-abrir]")) { llenarProveedor(BaseRet.proveedor(tr.dataset.c)); render(); $("beNombre").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const b = e.target.closest(".del"); if (!b) return;
+    if (tr.dataset.confirm) { BaseRet.borrarProveedor(tr.dataset.c); pintarListaProv(); pintarBase(); toast("Proveedor borrado de esta computadora (el historial se mantiene)."); return; }
+    tr.dataset.confirm = "1"; b.textContent = "¿Borrar?"; b.style.color = "var(--bad)"; setTimeout(() => { if (tr.isConnected) { delete tr.dataset.confirm; b.textContent = "×"; b.style.color = ""; } }, 4000);
+  });
+  $("btnExpBase").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([BaseRet.exportar()], { type: "application/json" }));
+    a.download = "retenciones-base-" + hoy.replace(/-/g, "") + ".json";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("Base exportada. En otra computadora usá “Importar y sumar”.");
+  });
+  $("fileBase").addEventListener("change", async ev => {
+    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    try {
+      const r = BaseRet.importar(JSON.parse(await f.text()));
+      pintarAgentes(); pintarListaProv(); pintarHist(); pintarBase(); render();
+      toast(`Importado: ${r.agNuevos} agentes nuevos (${r.agAct} actualizados), ${r.prNuevos} proveedores nuevos (${r.prAct} actualizados) y ${r.histNuevos} retenciones nuevas (${r.histIgual} ya estaban).${r.invalidos ? " " + r.invalidos + " registros con CUIT inválido no se importaron." : ""}`, 8000);
+    } catch (err) { toast(err.message || "No se pudo leer el archivo.", 6000); }
+  });
+
+  /* ================= Inicio ================= */
+  BaseRet.cargar();
+  pintarAgentes(); pintarListaProv(); limpiar(false); pintarHist(); pintarBase();
+  if (BaseRet.vacia()) { $("agDet").open = true; }
 })();
 </script>
+
 </body>
 </html>

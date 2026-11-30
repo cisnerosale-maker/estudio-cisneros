@@ -46,7 +46,7 @@ nav.tabs a[aria-current="page"] { background: var(--brand); color: #fff; }
 .field.full { grid-column: 1 / -1; }
 .field > label, .field > .lbl { font-size: 12.5px; font-weight: 600; color: var(--brand); }
 .field small { font-size: 12px; color: var(--muted); }
-input[type=text], input[type=date], select, textarea {
+input[type=text], input[type=date], input[type=search], input[type=month], select, textarea {
   font: inherit; font-size: 15px; color: var(--ink); background: #fff; border: 1px solid #B9CFDD; border-radius: 6px; padding: 8px 10px; width: 100%; min-height: 40px;
 }
 input.amount { font-family: var(--f-data); text-align: right; }
@@ -192,3 +192,43 @@ table.esc tr.sel td:first-child { box-shadow: inset 4px 0 0 var(--brand); font-w
 .scroll { overflow-x: auto; }
 .verdict:not(.ok):not(.bad) { background: var(--sunken); border: 1px solid var(--line); color: var(--muted); }
 #kCuota td:not(:first-child) { text-align: right; font-family: var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* RG 830: comprobantes, historial y base */
+.tblwrap { overflow-x: auto; }
+table.comp { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.comp th { text-align: left; font-size: 11.5px; color: var(--brand); font-weight: 600; padding: 5px 5px; border-bottom: 2px solid var(--line); white-space: nowrap; }
+table.comp td { padding: 3px 5px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.comp .r { text-align: right; }
+table.comp td.num, table.comp td.r { font-family: var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.comp tfoot td { font-weight: 700; border-top: 2px solid var(--brand); border-bottom: 0; padding-top: 6px; }
+table.comp input, table.comp select { min-height: 32px; padding: 3px 7px; font-size: 13.5px; width: 100%; }
+table.comp input.amount { min-width: 120px; }
+table.comp input[type=date] { min-width: 130px; }
+table.comp tr.ppal td:first-child { box-shadow: inset 3px 0 0 var(--sky); }
+table.comp button.del { background: transparent; border: 0; color: var(--muted); padding: 2px 6px; font-size: 16px; line-height: 1; min-height: 0; }
+table.comp button.del:hover { color: var(--bad); background: #FDECEA; }
+table.hist td { font-size: 13px; }
+label.btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--brand); border-radius: 6px; padding: 9px 14px; font-weight: 600; font-size: 14px; color: var(--brand); background: #fff; }
+label.btn:hover { background: var(--mist); }
+.acum-ok { font-size: 13px; color: var(--ink); background: var(--sunken); border-left: 3px solid var(--ok); padding: 7px 10px; border-radius: 4px; }
+.acum-warn { border-left-color: var(--warn); }
+.field.btns { flex-direction: row; flex-wrap: wrap; align-items: center; }
+#tComp { table-layout: fixed; }
+#tComp col.c-tipo { width: 19%; } #tComp col.c-nro { width: 21%; } #tComp col.c-fecha { width: 19%; } #tComp col.c-imp { width: 18%; } #tComp col.c-x { width: 5%; }
+#tComp input, #tComp select { min-width: 0; padding: 3px 5px; font-size: 13px; }
+#tComp input.amount { min-width: 0; }
+#tComp td { padding: 3px 3px; }
+@media (max-width: 640px) {
+  #tComp, #tComp tbody, #tComp tfoot { display: block; }
+  #tComp thead, #tComp colgroup { display: none; }
+  #tComp tbody tr { display: grid; grid-template-columns: 1fr 1fr 32px; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  #tComp tbody td { border: 0; padding: 0; }
+  #tComp tbody td:nth-child(1) { grid-column: 1; } #tComp tbody td:nth-child(2) { grid-column: 2; }
+  #tComp tbody td:nth-child(3) { grid-column: 1; } #tComp tbody td:nth-child(4) { grid-column: 1; } #tComp tbody td:nth-child(5) { grid-column: 2; }
+  #tComp tbody td:nth-child(6) { grid-column: 3; grid-row: 1; }
+  #tComp tbody td:nth-child(4)::before { content: "Neto sin IVA"; display: block; font-size: 11px; color: var(--muted); }
+  #tComp tbody td:nth-child(5)::before { content: "Total"; display: block; font-size: 11px; color: var(--muted); }
+  #tComp tfoot tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #tComp tfoot td:empty { display: none; }
+  #tComp tfoot td:first-child { grid-column: 1 / -1; }
+}

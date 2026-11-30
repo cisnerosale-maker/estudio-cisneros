@@ -85,12 +85,15 @@
     }
 
     const half = (W - 6) / 2;
-    const h1 = caja(L, y, half, "Agente de retención", [["Nombre", e.agNombre], ["CUIT", e.agCuit]]);
-    const h2 = caja(L + half + 6, y, half, "Beneficiario", [["Nombre", e.beNombre], ["CUIT", e.beCuit], ["Condición", condTxt[e.condicion] + (e.condicion === "noinsc" && c.noIns === "e" ? (e.tipoSujeto === "ph" ? " (persona humana)" : " (otro sujeto)") : "")]]);
+    const domTxt = (d, l, p, cp) => [d, [l, p].filter(Boolean).join(", "), cp ? "CP " + cp : ""].filter(Boolean).join(" · ");
+    const h1 = caja(L, y, half, "Agente de retención", [["Nombre", e.agNombre], ["CUIT", e.agCuit], ["Domicilio", domTxt(e.agDom, e.agLoc, e.agProv, e.agCp)]]);
+    const h2 = caja(L + half + 6, y, half, "Sujeto retenido", [["Nombre", e.beNombre], ["CUIT", e.beCuit], ["Domicilio", domTxt(e.beDom, e.beLoc, e.beProv, e.beCp)], ["Condición", condTxt[e.condicion] + (e.condicion === "noinsc" && c.noIns === "e" ? (e.tipoSujeto === "ph" ? " (persona humana)" : " (otro sujeto)") : "")]]);
     y += Math.max(h1, h2) + 5;
-    const h3 = caja(L, y, half, "Comprobante", [["Tipo", e.tipoComp], ["Número", e.nroComp], ["Fecha", dmy(e.fecha)], ["Fecha de pago", dmy(e.fechaPago)]]);
-    const h4 = caja(L + half + 6, y, half, "Importes", [["Neto sin IVA", e.base > 0 ? pesos(e.base) : "-"], ["Total factura", e.total > 0 ? pesos(e.total) : "-"], ["Pagos ant. del mes", e.pagosAnt ? pesos(e.pagosAnt) : "-"], ["Retenido en el mes", e.retAnt ? pesos(e.retAnt) : "-"]]);
+    const otros = (e.comprobantes || []).filter(x => x.nro !== e.nroComp || x.tipo !== e.tipoComp);
+    const h3 = caja(L, y, half, "Comprobante que origina la retención", [["Tipo", e.tipoComp], ["Número", e.nroComp], ["Fecha", dmy(e.fecha)], ["Fecha de pago", dmy(e.fechaPago)]].concat(e.cert ? [["Certificado", e.cert]] : []));
+    const h4 = caja(L + half + 6, y, half, "Importes", [["Neto sin IVA", e.base > 0 ? pesos(e.base) : "-"], ["Total " + ((e.comprobantes || []).length > 1 ? "comprob." : "factura"), e.total > 0 ? pesos(e.total) : "-"], ["Pagos ant. del mes", e.pagosAnt ? pesos(e.pagosAnt) : "-"], ["Retenido en el mes", e.retAnt ? pesos(e.retAnt) : "-"]]);
     y += Math.max(h3, h4) + 5;
+    if (otros.length) y += caja(L, y, W, "Otros comprobantes del pago", otros.map(x => [x.tipo, (x.nro || "s/n") + (x.fecha ? " del " + dmy(x.fecha) : "") + " · neto " + pesos(x.neto) + " · total " + pesos(x.total)])) + 5;
     y += caja(L, y, W, "Concepto", [["Código de régimen", c.cod + " · Anexo II inc. " + c.inc], ["Descripción", c.nombre], ["Tratamiento", r.tratamiento || condTxt[e.condicion]], ["Alícuota", r.aplica ? r.alicuota : "No corresponde retención"]]) + 6;
 
     // Detalle del cálculo
@@ -110,9 +113,9 @@
     y += 13;
     if (e.total > 0) {
       doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...INK);
-      doc.text("Total factura", L + 2, y); doc.text(pesos(e.total), R - 2, y, { align: "right" }); y += 5.5;
+      doc.text((e.comprobantes || []).length > 1 ? "Total de los comprobantes" : "Total factura", L + 2, y); doc.text(pesos(e.total), R - 2, y, { align: "right" }); y += 5.5;
       doc.setFont("helvetica", "bold");
-      doc.text("Importe a pagar al beneficiario", L + 2, y); doc.text(pesos(e.total - r.ret), R - 2, y, { align: "right" }); y += 7;
+      doc.text("Importe a pagar al proveedor", L + 2, y); doc.text(pesos(e.total - r.ret), R - 2, y, { align: "right" }); y += 7;
     }
 
     // Avisos y observaciones
@@ -154,27 +157,28 @@
     const filas = [
       ["Estudio Cisneros · Cálculo de retención de Ganancias RG (AFIP) 830"],
       [ESTUDIO.dom], [ESTUDIO.tel], [],
-      ["Agente de retención", e.agNombre], ["CUIT del agente", e.agCuit],
-      ["Beneficiario", e.beNombre], ["CUIT del beneficiario", e.beCuit],
+      ["Agente de retención", e.agNombre], ["CUIT del agente", e.agCuit], ["Domicilio del agente", [e.agDom, e.agLoc, e.agProv, e.agCp && "CP " + e.agCp].filter(Boolean).join(", ")],
+      ["Sujeto retenido", e.beNombre], ["CUIT del sujeto retenido", e.beCuit], ["Domicilio del sujeto retenido", [e.beDom, e.beLoc, e.beProv, e.beCp && "CP " + e.beCp].filter(Boolean).join(", ")],
       ["Condición en Ganancias", condTxt[e.condicion] + (e.condicion === "noinsc" && c.noIns === "e" ? (e.tipoSujeto === "ph" ? " (persona humana)" : " (otro sujeto)") : "")],
       ["Concepto", "Cód. " + c.cod + " · inc. " + c.inc + " · " + c.nombre],
       ["Tratamiento", r.tratamiento || ""], ["Alícuota", r.aplica ? r.alicuota : "No corresponde"],
-      ["Tipo de comprobante", e.tipoComp], ["Número", e.nroComp],
-      ["Fecha factura", F(e.fecha)], ["Fecha de pago", F(e.fechaPago)],
-      ["Importe neto sin IVA", e.base > 0 ? N(e.base) : ""], ["Total factura", e.total > 0 ? N(e.total) : ""], [],
-      ["Detalle del cálculo", "Importe"]
+      ["Comprobante que origina la retención", e.tipoComp + " " + e.nroComp],
+      ["Fecha factura", F(e.fecha)], ["Fecha de pago", F(e.fechaPago)], ["Certificado SICORE", e.cert || ""],
+      ["Importe neto sin IVA", e.base > 0 ? N(e.base) : ""], ["Total de los comprobantes", e.total > 0 ? N(e.total) : ""], []
     ];
+    if ((e.comprobantes || []).length) { filas.push(["Comprobantes del pago", "Tipo y número", "Fecha", "Neto", "Total"]); e.comprobantes.forEach(x => filas.push(["", x.tipo + " " + (x.nro || ""), F(x.fecha), N(x.neto), N(x.total)])); filas.push([]); }
+    filas.push(["Detalle del cálculo", "Importe"]);
     r.pasos.forEach(p => filas.push([p.k, N(p.v)]));
     filas.push(["Retención a practicar", N(r.ret)]);
-    if (e.total > 0) filas.push(["Importe a pagar al beneficiario", N(e.total - r.ret)]);
+    if (e.total > 0) filas.push(["Importe a pagar al proveedor", N(e.total - r.ret)]);
     filas.push([]);
     r.avisos.forEach(a => filas.push(["Nota", a]));
     if (e.obs) filas.push(["Observaciones", e.obs]);
     const ws = X.utils.aoa_to_sheet(filas);
-    ws["!cols"] = [{ wch: 52 }, { wch: 70 }];
+    ws["!cols"] = [{ wch: 40 }, { wch: 58 }, { wch: 12 }, { wch: 16 }, { wch: 16 }];
 
     // Hoja plana en una fila, para ir juntando retenciones en un control mensual
-    const cab = ["Fecha de pago", "Agente", "CUIT agente", "Beneficiario", "CUIT beneficiario", "Condición", "Código", "Concepto", "Comprobante", "Número", "Fecha factura",
+    const cab = ["Fecha de pago", "Agente", "CUIT agente", "Sujeto retenido", "CUIT sujeto retenido", "Condición", "Código", "Concepto", "Comprobante", "Número", "Fecha factura",
       "Neto sin IVA", "Total factura", "Pagos ant. del mes", "Ret. ant. del mes", "Monto no sujeto aplicado", "Alícuota", "Retención", "Importe a pagar"];
     const fila = [F(e.fechaPago), e.agNombre, e.agCuit, e.beNombre, e.beCuit, condTxt[e.condicion], c.cod, c.nombre, e.tipoComp, e.nroComp, F(e.fecha),
       N(e.base || 0), N(e.total || 0), N(e.pagosAnt || 0), N(e.retAnt || 0), N(r.mnsAplicado || 0), r.aplica ? r.alicuota : "No corresponde", N(r.ret), N((e.total > 0 ? e.total : e.base || 0) - r.ret)];
@@ -187,5 +191,22 @@
     X.writeFile(wb, archivo(d, "xlsx"), { cellDates: true });
   }
 
-  window.Exportar = { pdf, excel };
+  async function historial(lista) {
+    if (!lista || !lista.length) throw new Error("No hay retenciones con ese filtro.");
+    await cargar("xlsx", () => window.XLSX);
+    const X = window.XLSX;
+    const N = v => v == null || v === "" ? "" : { v: Math.round(v * 100) / 100, t: "n", z: "#,##0.00" };
+    const F = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? { v: new Date(+m[1], +m[2] - 1, +m[3]), t: "d", z: "dd/mm/yyyy" } : ""; };
+    const cuit = s => { const d = String(s || "").replace(/\D/g, ""); return d.length === 11 ? d.slice(0, 2) + "-" + d.slice(2, 10) + "-" + d.slice(10) : s; };
+    const cab = ["Fecha de pago", "Agente", "CUIT agente", "Sujeto retenido", "CUIT", "Domicilio", "Localidad", "Provincia", "CP", "Código", "Concepto", "Comprobante", "Cant. comprob.", "Neto", "Total", "Pagos ant. mes", "Ret. ant. mes", "MNSR", "Retención", "Certificado", "Origen"];
+    const filas = [cab].concat(lista.map(h => { const p = h.prov || {}, c = RG830.porId(h.concepto) || {}; return [F(h.fechaPago), h.agNombre, cuit(h.agente), h.prNombre, cuit(h.proveedor), p.domicilio || "", p.localidad || "", p.provincia || "", p.cp || "", h.concepto, c.corto || c.nombre || "",
+      ((h.tipoComp || "") + " " + (h.comprobante || "")).trim(), (h.comprobantes || []).length || 1, N(h.neto), N(h.total), N(h.pagosAnt), N(h.retAnt), N(h.mnsr), N(h.retencion), h.certificado || "", h.origen || ""]; }));
+    const ws = X.utils.aoa_to_sheet(filas);
+    ws["!cols"] = cab.map((h, i) => ({ wch: [1, 3, 5, 10].includes(i) ? 30 : 14 }));
+    ws["!autofilter"] = { ref: "A1:U" + filas.length };
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, "Historial");
+    X.writeFile(wb, "Historial de retenciones RG 830 " + new Date().toISOString().slice(0, 10) + ".xlsx", { cellDates: true });
+  }
+
+  window.Exportar = { pdf, excel, historial };
 })();
