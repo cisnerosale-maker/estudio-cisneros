@@ -21,7 +21,7 @@ window.MONO_DATOS = {
   "cordoba": {
     "vigenciaDesde": "2026-08-01",
     "norma": "Resolución Normativa N° 36/2026 (DGR Córdoba)",
-    "verificado": "2026-11-27",
+    "verificado": "2026-12-01",
     "montos": {
       "A": 12560,
       "B": 21900,
