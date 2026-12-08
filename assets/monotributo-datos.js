@@ -2,7 +2,7 @@ window.MONO_DATOS = {
   "escala": {
     "vigenciaDesde": "2026-08-01",
     "fuente": "https://www.arca.gob.ar/monotributo/categorias.asp",
-    "verificado": "2026-12-01",
+    "verificado": "2026-12-08",
     "categorias": [
       {"cat": "A", "ingresos": 12009410.45, "superficie": 30, "energia": 3330, "alquileres": 2792886.15, "precioUnitario": 716840.77, "impServicios": 5585.77, "impVenta": 5585.77, "sipa": 18246.86, "obraSocial": 25694.55},
       {"cat": "B", "ingresos": 17595182.74, "superficie": 45, "energia": 5000, "alquileres": 2792886.15, "precioUnitario": 716840.77, "impServicios": 10612.98, "impVenta": 10612.98, "sipa": 20071.55, "obraSocial": 25694.55},
