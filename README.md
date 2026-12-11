@@ -8,7 +8,7 @@ Web del Estudio Cisneros (aparte del Tablero de Mercados). Primera sección: **c
 
 | Página | Qué hace |
 |---|---|
-| `index.html` · Retenciones RG 830 | Calculadora: concepto, condición del beneficiario, neto, total, fecha, número de factura, monto no sujeto sí/no, pagos y retenciones anteriores del mes. Da el detalle paso a paso y exporta la constancia en PDF y el cálculo en Excel. |
+| `index.html` · Retenciones RG 830 | **Leer facturas** (PDF, JPG o PNG, una o varias, o captura pegada con Ctrl+V): toma del QR de ARCA y del texto del comprobante el agente (receptor), el proveedor (emisor), tipo, número, fecha, neto y total; con varias, manda la de mayor importe. Calculadora: concepto, condición del beneficiario, neto, total, fecha, número de factura, monto no sujeto sí/no, pagos y retenciones anteriores del mes. Da el detalle paso a paso y exporta la constancia en PDF y el cálculo en Excel. |
 | `tabla-rg830.html` · Tabla RG 830 | Anexo VIII completo (alícuotas, montos no sujetos), las dos escalas y las reglas generales, para consultar. |
 | `monotributo.html` · Monotributo | Control y margen (18 meses, recategorización anterior y próxima, exclusión en 12 meses móviles, escalera de categorías, gráfico y cruces), calculadora de categoría por parámetros con la cuota desglosada (nacional y con IIBB Córdoba), tabla de categorías e importación de Mis Comprobantes y de reportes anteriores. Exporta papel de trabajo en PDF y Excel. |
 
@@ -25,6 +25,7 @@ Web del Estudio Cisneros (aparte del Tablero de Mercados). Primera sección: **c
 | Archivo | Para qué sirve | ¿Se edita? |
 |---|---|---|
 | `assets/rg830.js` | **Tabla de valores** (conceptos, alícuotas, montos, escalas) y la fórmula de cálculo | Sí, cuando ARCA actualice montos: se cambian acá y se actualizan la calculadora y la tabla a la vez |
+| `assets/leer-facturas.js` · `assets/vendor/` | Lector de facturas: QR de ARCA (jsQR), texto del PDF (pdf.js) y lectura óptica para imágenes (Tesseract, se carga de internet solo cuando hace falta) | No |
 | `assets/exportar.js` | Arma el PDF y el Excel | Solo para cambiar el diseño de la constancia |
 | `assets/estudio.css` | Colores y estilos del estudio (tomados del logo) | Para cambios de diseño |
 | `assets/logo.jpg` | Logo | Si cambia el logo |
@@ -43,4 +44,4 @@ Anexo VIII vigente: régimen general para pagos desde el 01/08/2019 (RG 4525) y 
 
 ## Privacidad
 
-La página no guarda nada: todo se calcula en el navegador y los datos desaparecen al cerrar o limpiar. Solo quedan en los PDF y Excel que se descarguen.
+Las facturas que se leen se procesan en el navegador: no se suben a ningún lado. La página no guarda nada: todo se calcula en el navegador y los datos desaparecen al cerrar o limpiar. Solo quedan en los PDF y Excel que se descarguen.

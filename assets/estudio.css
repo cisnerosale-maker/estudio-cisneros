@@ -232,3 +232,20 @@ label.btn:hover { background: var(--mist); }
   #tComp tfoot td:empty { display: none; }
   #tComp tfoot td:first-child { grid-column: 1 / -1; }
 }
+
+/* Leer facturas (Retenciones) */
+.drop.busy { opacity: .6; pointer-events: none; }
+label.drop { cursor: pointer; }
+.lf-estado { display: flex; flex-direction: column; gap: 8px; }
+.lf-estado:empty { display: none; }
+.lf-item { font-size: 13.5px; background: var(--sunken); border: 1px solid var(--line); border-left: 3px solid var(--ok); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.lf-item.ppal { border-left-color: var(--brand); background: #fff; }
+.lf-item.fuera { border-left-color: var(--warn); opacity: .85; }
+.lf-item.err { border-left-color: var(--bad); }
+.lf-av { font-size: 12.5px; color: var(--warn); }
+.lf-av::before { content: "⚠ "; }
+.lf-acc { font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px dashed var(--sky); border-radius: 6px; }
+.lf-acc > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.lf-acc button { padding: 4px 10px; font-size: 13px; }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: lfspin .8s linear infinite; vertical-align: -2px; }
+@keyframes lfspin { to { transform: rotate(360deg); } }

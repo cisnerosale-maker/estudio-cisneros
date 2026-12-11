@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/estudio.css?v=20261130">
+<link rel="stylesheet" href="assets/estudio.css?v=20261211">
 </head>
 <body>
 <div class="wrap">
@@ -28,12 +28,24 @@
   <div class="page-head">
     <div>
       <h1>Retenciones de Ganancias · RG 830</h1>
-      <p>Elegí el agente y el proveedor, cargá los comprobantes y el concepto: el cálculo se hace solo, con el detalle paso a paso. Agentes, proveedores e historial quedan guardados <b>en esta computadora</b>; con “Base de datos” se exportan e importan entre máquinas.</p>
+      <p>Subí las facturas (PDF, JPG o PNG) para que se carguen solas, o elegí el agente y el proveedor y cargá los comprobantes y el concepto: el cálculo se hace solo, con el detalle paso a paso. Agentes, proveedores e historial quedan guardados <b>en esta computadora</b>; con “Base de datos” se exportan e importan entre máquinas.</p>
     </div>
   </div>
 
   <div class="calc">
     <div class="col">
+      <!-- 0. Leer facturas -->
+      <section class="panel noprint" aria-labelledby="h0f" id="pLeer">
+        <h2 id="h0f"><span class="n">0</span>Leer facturas <span class="muted" style="font-weight:500;font-size:13px">(opcional)</span></h2>
+        <label class="drop" id="lfDrop">
+          <input type="file" id="lfFile" accept=".pdf,application/pdf,image/jpeg,image/png,image/webp" multiple hidden>
+          <b>Elegí o arrastrá las facturas · PDF, JPG o PNG</b>
+          <span class="muted">También podés pegar una captura con Ctrl+V. Con varias, el agente, el proveedor y el número salen de la de mayor importe.</span>
+        </label>
+        <div id="lfEstado" class="lf-estado" aria-live="polite"></div>
+        <small class="muted">Las facturas se leen en esta computadora: no se suben a ningún lado. Los datos salen del código QR de ARCA y del texto del comprobante; en fotos, capturas o PDF escaneados se usa lectura óptica y conviene revisar más.</small>
+      </section>
+
       <!-- 1. Agente y proveedor -->
       <section class="panel" aria-labelledby="h0c">
         <h2 id="h0c"><span class="n">1</span>Agente y proveedor</h2>
@@ -228,6 +240,7 @@
 <script src="assets/rg830.js?v=20261130"></script>
 <script src="assets/rg830-base.js?v=20261130"></script>
 <script src="assets/exportar.js?v=20261130"></script>
+<script src="assets/leer-facturas.js?v=20261211"></script>
 <script>
 (function () {
   "use strict";
@@ -504,7 +517,7 @@
     comps = [nuevoComp()]; pintarComps();
     ["pagosAnt", "retAnt", "cert", "obs"].forEach(id => $(id).value = "");
     acumManual = false;
-    if (todo) llenarProveedor(null);
+    if (todo) { llenarProveedor(null); conceptoTocado = false; lectura = null; pintarLectura(); }
     $("fechaPago").value = hoy;
     render();
   }
@@ -604,6 +617,157 @@
       pintarAgentes(); pintarListaProv(); pintarHist(); pintarBase(); render();
       toast(`Importado: ${r.agNuevos} agentes nuevos (${r.agAct} actualizados), ${r.prNuevos} proveedores nuevos (${r.prAct} actualizados) y ${r.histNuevos} retenciones nuevas (${r.histIgual} ya estaban).${r.invalidos ? " " + r.invalidos + " registros con CUIT inválido no se importaron." : ""}`, 8000);
     } catch (err) { toast(err.message || "No se pudo leer el archivo.", 6000); }
+  });
+
+  /* ================= Leer facturas (PDF / JPG / PNG) ================= */
+  let conceptoTocado = false, lectura = null;
+  sel.addEventListener("change", e => { if (e.isTrusted) conceptoTocado = true; });
+  const sinAcento = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  // Códigos postales de la zona (si la localidad ya está en la base con CP, manda la base)
+  const CP_ZONA = { "marcos juarez": "2580", "noetinger": "2563", "leones": "2594", "bell ville": "2550", "monte buey": "2589", "inriville": "2587", "saira": "2525",
+    "general roca": "2592", "camilo aldao": "2585", "corral de bustos": "2645", "cruz alta": "2189", "justiniano posse": "2553", "isla verde": "2661", "los surgentes": "2581",
+    "arias": "2624", "cavanagh": "2625", "alejo ledesma": "2662", "villa maria": "5900", "rosario": "2000", "cordoba": "5000", "armstrong": "2508", "canada de gomez": "2500", "las rosas": "2520" };
+  function cpDe(loc) {
+    const l = sinAcento(loc); if (!l) return "";
+    const f = BaseRet.proveedores().concat(BaseRet.agentes()).find(x => x.cp && sinAcento(x.localidad) === l);
+    return f ? f.cp : (CP_ZONA[l] || "");
+  }
+  const FICHA = ["nombre", "domicilio", "localidad", "provincia", "cp"];
+  function completarFicha(dst, src, soloVacios) {
+    const puestos = [];
+    FICHA.forEach(k => {
+      const v = k === "cp" ? (src.cp || cpDe(src.localidad || $(dst.localidad).value)) : src[k];
+      if (!v) return;
+      if (soloVacios && $(dst[k]).value.trim()) return;
+      $(dst[k]).value = v; puestos.push(k);
+    });
+    return puestos;
+  }
+  const NOMBRE_CAMPO = { nombre: "nombre", domicilio: "domicilio", localidad: "localidad", provincia: "provincia", cp: "código postal" };
+
+  function aplicarLectura(res) {
+    const cs = res.comps;
+    lectura = { res, pp: null, otros: [], completados: [], conceptoSug: null };
+    if (!cs.length) { pintarLectura(); return; }
+    const valor = c => c.total != null ? c.total : (c.neto || 0);
+    const cand = cs.filter(c => !esNC(c));
+    const pp = (cand.length ? cand : cs).reduce((a, b) => valor(b) > valor(a) ? b : a);
+    const mismos = cs.filter(c => !c.emisor.cuit || !pp.emisor.cuit || c.emisor.cuit === pp.emisor.cuit);
+    lectura.pp = pp; lectura.otros = cs.filter(c => !mismos.includes(c));
+    const prevProv = dig($("beCuit").value);
+
+    // Agente = receptor de la factura de mayor importe
+    const rc = pp.receptor;
+    if (rc.cuit) {
+      if (BaseRet.agente(rc.cuit)) pintarAgentes(rc.cuit);
+      else {
+        $("agSel").value = ""; llenarAgente();
+        $("agCuit").value = cuitFmt(rc.cuit); completarFicha(AG_CAMPOS, rc, false); $("agDet").open = true;
+      }
+    }
+
+    // Proveedor = emisor de la factura de mayor importe
+    const em = pp.emisor;
+    if (em.cuit) {
+      const p = BaseRet.proveedor(em.cuit);
+      if (p) {
+        llenarProveedor(p); lectura.completados = completarFicha(BE_CAMPOS, em, true);
+        const civa = em.condIva || "";
+        if (/monotrib/i.test(civa) && p.condicion !== "mono") lectura.condAviso = "La factura dice “" + civa + "” y en la base el proveedor figura como " + ({ insc: "inscripto", noinsc: "no inscripto", exento: "exento" }[p.condicion] || "otra condición") + ": revisá la condición en Ganancias (paso 2).";
+        else if (/inscripto/i.test(civa) && !/no inscripto/i.test(civa) && p.condicion === "mono") lectura.condAviso = "La factura dice “" + civa + "” y en la base el proveedor figura como monotributista: revisá la condición (paso 2).";
+      }
+      else {
+        llenarProveedor(null);
+        $("beCuit").value = cuitFmt(em.cuit); completarFicha(BE_CAMPOS, em, false);
+        setRadio("condicion", /monotrib/i.test(em.condIva || "") || pp.letra === "C" && !/inscripto|exento/i.test(em.condIva || "") ? "mono" : "insc");
+        setRadio("tipoSujeto", /^3/.test(em.cuit) ? "otro" : "ph");
+        infoProveedor();
+      }
+      // Concepto sugerido por el texto, solo si el proveedor no tiene uno habitual y no se eligió a mano
+      const hab = p && p.conceptos && (p.conceptos[dig($("agCuit").value)] || Object.values(p.conceptos)[0]);
+      const sug = (mismos.find(c => c.conceptoSug) || {}).conceptoSug;
+      if (!hab && sug && !conceptoTocado) { setConcepto(sug.cod); lectura.conceptoSug = sug; }
+      else if (!hab && !conceptoTocado) lectura.conceptoFalta = true;
+    }
+
+    // Comprobantes: si son de otro proveedor o la tabla está vacía, se reemplazan; si no, se suman sin repetir
+    const vacios = comps.every(c => !c.nro && !c.neto && !c.total);
+    if (vacios || (em.cuit && prevProv !== em.cuit)) comps = [];
+    const nroN = s => String(s || "").replace(/\D/g, "").replace(/^0+/, "");
+    mismos.forEach(c => {
+      if (c.nro && comps.some(x => x.tipo === c.tipo && nroN(x.nro) === nroN(c.nro))) return;
+      comps.push({ tipo: c.tipo, nro: c.nro, fecha: c.fecha || "", neto: c.neto == null ? "" : c.neto, total: c.total == null ? "" : c.total });
+    });
+    if (!comps.length) comps = [nuevoComp()];
+    pintarComps(); acumManual = false; render();
+    pintarLectura();
+  }
+
+  function pintarLectura() {
+    const box = $("lfEstado");
+    if (!lectura) { box.innerHTML = ""; return; }
+    const { res, pp, otros, completados, conceptoSug } = lectura;
+    const h = [];
+    res.comps.forEach(c => {
+      const fuera = otros.includes(c);
+      h.push(`<div class="lf-item${c === pp ? " ppal" : ""}${fuera ? " fuera" : ""}"><div><b>${esc(c.tipo)} ${esc(c.nro || "s/n")}</b>${c.fecha ? " · " + dmy(c.fecha) : ""} · Total ${c.total == null ? "—" : fmt(c.total)} · Neto ${c.neto == null ? "—" : fmt(c.neto)}${c === pp && res.comps.length > 1 ? ` <span class="tag">mayor importe</span>` : ""}</div>
+        <div class="muted" style="font-size:12.5px">${esc(c.emisor.nombre || (c.emisor.cuit ? cuitFmt(c.emisor.cuit) : "Emisor sin leer"))} → ${esc(c.receptor.nombre || (c.receptor.cuit ? cuitFmt(c.receptor.cuit) : "receptor sin leer"))} · ${esc(c.archivo)}${c.pagina > 1 ? " (pág. " + c.pagina + ")" : ""} · leído de ${esc(c.fuente)}</div>
+        ${fuera ? `<div class="lf-av">Es de otro proveedor (${esc(cuitFmt(c.emisor.cuit))}): no se cargó. La retención se calcula por proveedor; leela aparte.</div>` : ""}
+        ${c.avisos.map(a => `<div class="lf-av">${esc(a)}</div>`).join("")}</div>`);
+    });
+    res.errores.forEach(e => h.push(`<div class="lf-item err"><b>${esc(e.archivo)}</b><div class="lf-av">${esc(e.error)}</div></div>`));
+    if (pp) {
+      const rc = pp.receptor, em = pp.emisor, acc = [];
+      if (rc.cuit && !BaseRet.agente(rc.cuit)) acc.push(`<span>Agente nuevo: <b>${esc($("agNombre").value || cuitFmt(rc.cuit))}</b> · revisá los datos.</span><button type="button" class="sec" data-lf="ag">Guardar agente en la base</button>`);
+      else if (rc.cuit) acc.push(`<span>Agente: <b>${esc((BaseRet.agente(rc.cuit) || {}).nombre)}</b> (ya está en la base).</span>`);
+      if (rc.cuit && pp.receptor.cuit !== dig($("agCuit").value)) acc.push(`<span class="lf-av">El agente de la pantalla no es el receptor de la factura.</span>`);
+      if (em.cuit && !BaseRet.proveedor(em.cuit)) acc.push(`<span>Proveedor nuevo: <b>${esc($("beNombre").value || cuitFmt(em.cuit))}</b> · revisá los datos y la condición en Ganancias.</span><button type="button" class="sec" data-lf="pr">Guardar proveedor en la base</button>`);
+      else if (em.cuit && completados.length) acc.push(`<span>Proveedor de la base: se completaron ${completados.map(k => NOMBRE_CAMPO[k]).join(", ")} desde la factura.</span><button type="button" class="sec" data-lf="pr">Actualizar proveedor en la base</button>`);
+      else if (em.cuit) acc.push(`<span>Proveedor: <b>${esc((BaseRet.proveedor(em.cuit) || {}).nombre)}</b> (ya está en la base).</span>`);
+      if (lectura.condAviso) acc.push(`<span class="lf-av">${esc(lectura.condAviso)}</span>`);
+      if (conceptoSug) acc.push(`<span class="lf-av">Concepto sugerido por la palabra “${esc(conceptoSug.palabra)}” de la factura: confirmalo en el paso 2.</span>`);
+      if (lectura.conceptoFalta) acc.push(`<span class="lf-av">El proveedor no tiene un concepto habitual: elegilo en el paso 2 (ahora dice “${esc(sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "")}”).</span>`);
+      acc.push(`<span>Revisá el concepto y la condición, y descargá la constancia con <b>Descargar PDF</b>.</span>`);
+      h.push(`<div class="lf-acc">${acc.map(a => `<div>${a}</div>`).join("")}</div>`);
+    }
+    box.innerHTML = h.join("");
+  }
+  $("lfEstado").addEventListener("click", e => {
+    const b = e.target.closest("[data-lf]"); if (!b) return;
+    if (b.dataset.lf === "ag") $("btnGuardarAg").click();
+    else { $("btnGuardarBe").click(); if (lectura && BaseRet.proveedor($("beCuit").value)) lectura.completados = []; }
+    pintarLectura();
+  });
+
+  let leyendo = false;
+  async function leerFacturas(files) {
+    files = Array.from(files || []).filter(f => /pdf|image\//i.test(f.type) || /\.(pdf|jpe?g|png|webp)$/i.test(f.name || ""));
+    if (!files.length) return toast("Elegí archivos PDF, JPG o PNG.");
+    if (leyendo) return toast("Todavía se están leyendo las facturas anteriores.");
+    leyendo = true; $("lfDrop").classList.add("busy");
+    const box = $("lfEstado");
+    box.innerHTML = `<div class="lf-item"><span class="spin" aria-hidden="true"></span> <span id="lfAvance">Leyendo ${files.length} archivo${files.length > 1 ? "s" : ""}…</span></div>`;
+    try {
+      const res = await LeerFacturas.leer(files, t => { const a = $("lfAvance"); if (a) a.textContent = t; });
+      aplicarLectura(res);
+      if (res.comps.length) toast(res.comps.length === 1 ? "Factura leída: revisá los datos cargados." : res.comps.length + " comprobantes leídos: revisá los datos cargados.");
+    } catch (err) { box.innerHTML = `<div class="lf-item err"><div class="lf-av">${esc(err.message || "No se pudieron leer las facturas.")}</div></div>`; }
+    finally { leyendo = false; $("lfDrop").classList.remove("busy"); }
+  }
+  $("lfFile").addEventListener("change", e => { const f = Array.from(e.target.files); e.target.value = ""; leerFacturas(f); });
+  ["dragenter", "dragover"].forEach(ev => window.addEventListener(ev, e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) { e.preventDefault(); $("lfDrop").classList.add("on"); } }));
+  ["dragleave", "drop"].forEach(ev => window.addEventListener(ev, e => { if (ev === "dragleave" && e.relatedTarget) return; $("lfDrop").classList.remove("on"); }));
+  window.addEventListener("drop", e => {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    if (e.target.closest && e.target.closest("#pBase")) return; // la zona de base de datos tiene su propio archivo
+    leerFacturas(e.dataTransfer.files);
+  });
+  document.addEventListener("paste", e => {
+    const fs = Array.from((e.clipboardData && e.clipboardData.files) || []).filter(f => /^image\/|pdf/.test(f.type));
+    if (!fs.length) return;
+    e.preventDefault();
+    leerFacturas(fs.map((f, i) => f.name && f.name !== "image.png" ? f : new File([f], "captura" + (fs.length > 1 ? "-" + (i + 1) : "") + "." + (f.type.split("/")[1] || "png"), { type: f.type })));
   });
 
   /* ================= Inicio ================= */
