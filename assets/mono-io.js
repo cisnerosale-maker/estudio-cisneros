@@ -94,8 +94,9 @@
     return { rows: X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null }), reporte: false };
   }
   // CUIT del emisor: "Mis Comprobantes Emitidos - CUIT 20287150025" (Excel) o el nombre del archivo CSV
-  function cuitDe(file, rows) {
-    for (const r of (rows || []).slice(0, 3)) { const m = String((r || []).filter(Boolean).join(" ")).match(/CUIT\D{0,3}(\d{11})/i); if (m) return m[1]; }
+  // Solo se mira lo que está ARRIBA de la fila de títulos: en los renglones, "CUIT" + número es el del cliente facturado.
+  function cuitDe(file, encabezado) {
+    for (const r of encabezado || []) { const m = String((r || []).filter(Boolean).join(" ")).match(/CUIT\D{0,3}(\d{11})/i); if (m) return m[1]; }
     let m = file.name.match(/CUIT[_\s-]*(\d{11})/i); if (m) return m[1];
     m = file.name.match(/emitidos_\d+_(\d{11})_/i); if (m) return m[1];
     return "";
@@ -115,7 +116,7 @@
         if (hi < 0) { errores.push(file.name + ": no se encontró la fila de títulos (Fecha / Importe Total)."); continue; }
         const c = columnas(rows[hi]);
         if (c.fecha < 0 || c.total < 0) { errores.push(file.name + ": faltan las columnas de fecha o importe total."); continue; }
-        const cuit = cuitDe(file, rows);
+        const cuit = cuitDe(file, rows.slice(0, hi));
         let n = 0;
         rows.slice(hi + 1).forEach(r => {
           if (!r) return;

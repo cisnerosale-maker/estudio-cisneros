@@ -195,7 +195,7 @@
 
 <script src="assets/monotributo-datos.js?v=20261130"></script>
 <script src="assets/monotributo.js?v=20261130"></script>
-<script src="assets/mono-io.js?v=20261130"></script>
+<script src="assets/mono-io.js?v=20261229"></script>
 <script src="assets/mono-base.js?v=20261130"></script>
 <script>
 {
@@ -516,6 +516,10 @@
       const todos = Object.values(st.comprobantes).map(compAx), rt = MonoIO.resumenComp(todos);
       const clases = Object.entries(rs.porClase).map(([k, n]) => n + " " + (n > 1 ? plural[k] : k.toLowerCase())).join(" · ");
       const g = A.grilla, fuera = todos.filter(x => { const i = MONO.ym(x.y, x.m); return i < g[0] || i > g[g.length - 1]; }).length;
+      const sinCuit = sub.filter(x => !x.cuit).length;
+      if (sinCuit) bloques.push(dig(st.contrib.cuit)
+        ? `<li class="amarillo">El archivo no dice de qué CUIT es: se sumó al contribuyente en pantalla, ${cuitFmt(st.contrib.cuit)}${st.contrib.nombre ? " · " + esc(st.contrib.nombre) : ""}. Verificá que sea el correcto.</li>`
+        : `<li class="amarillo">El archivo no dice de qué CUIT es: cargá el CUIT del contribuyente arriba para que se guarde.</li>`);
       const items = bloques.concat([
         `<li class="verde">Leídos ${sub.length} comprobantes del ${String(rs.desde).replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")} al ${String(rs.hasta).replace(/(\d{4})(\d{2})(\d{2})/, "$3/$2/$1")} (${esc(clases)}). <b>${a.nuevos} nuevos</b>${a.yaEstaban ? " y " + a.yaEstaban + " que ya estaban (no se duplicaron)" : ""}.</li>`,
         (a.mesesNuevos.length || a.actualizados.length) ? `<li class="verde">${a.mesesNuevos.length ? "Meses completados: " + listaMeses(a.mesesNuevos) + ". " : ""}${a.actualizados.length ? "Meses que sumaron comprobantes: " + listaMeses(a.actualizados) + "." : ""}</li>` : `<li class="verde">No hubo meses nuevos: todo lo del archivo ya estaba.</li>`,
