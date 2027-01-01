@@ -10,7 +10,7 @@
   "use strict";
 
   const RG830 = {
-    verificado: "15/12/2026",
+    verificado: "01/01/2027",
     vigencia: "Régimen general: pagos desde el 01/08/2019 (RG 4525). Código 119: pagos desde el 01/10/2023 (RG 5423).",
     // Retención mínima: si el importe a retener es menor, no se retiene
     retMin: { general: 240, urbanoNoInscripto: 1020 },
